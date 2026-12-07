@@ -1,0 +1,163 @@
+@use "sass:math";
+@use "sass:map";
+
+@function safe-div($dividend, $divisor) {
+	@return math.div($dividend, $divisor);
+}
+
+@function rpx-to-px($value) {
+  @if type-of($value) == list {
+    $new-list: ();
+    @each $item in $value {
+      $new-list: append($new-list, rpx-to-px($item));
+    }
+    @return $new-list;
+  }
+  
+  @if type-of($value) == number and unit($value) == 'rpx' {
+    @return strip-unit($value) * 0.5 * 1px;
+  }
+  
+  @if type-of($value) == string {
+    $string: $value;
+    $rpx-index: str-index($string, 'rpx');
+    
+    @if $rpx-index == (str-length($string) - 2) {
+      $num-str: str-slice($string, 1, $rpx-index - 1);
+      $number: parse-number($num-str);
+      @if type-of($number) == number {
+        @return $number * 0.5 * 1px;
+      }
+    }
+    
+    @if $rpx-index {
+      $result: '';
+      @while $rpx-index {
+        $num-end: $rpx-index - 1;
+        $num-start: $num-end;
+        @while $num-start > 0 and is-numeric-char(str-slice($string, $num-start, $num-start)) {
+          $num-start: $num-start - 1;
+        }
+        
+        $num-str: str-slice($string, $num-start + 1, $num-end);
+        $number: parse-number($num-str);
+        $px-value: $number * 0.5 * 1px;
+        $result: $result + str-slice($string, 1, $num_start) + '#{$px_value}';
+        $string: str-slice($string, $rpx-index + 3);
+        $rpx-index: str-index($string, 'rpx');
+      }
+      @return #{$result + $string};
+    }
+  }
+  
+  @return $value;
+}
+
+@function strip-unit($number) {
+  @if type-of($number) == number {
+    $unit: unit($number);
+    $units: ("px": 1px, "rpx": 1rpx, "em": 1em, "rem": 1rem, "%": 1%);
+    
+    /* #ifndef VUE3 */
+    @if map-has-key($units, $unit) {
+      @return safe-div($number , map-get($units, $unit));
+    }
+    /* #endif */
+    /* #ifdef VUE3 */
+    @if map.has-key($units, $unit) {
+      @return safe-div($number , map.get($units, $unit));
+    }
+    /* #endif */
+    
+    @if unitless($number) {
+      @return $number;
+    }
+  }
+  
+  @return $number;
+}
+
+@function is-numeric-char($char) {
+  $chars: "-.0123456789";
+  @return str-index($chars, $char) != null;
+}
+
+@function parse-number($string) {
+  @if type-of($string) == number {
+    @return $string;
+  }
+  
+  $is-negative: false;
+  $numeric: "";
+  $found-number: false;
+  
+  @for $i from 1 through str-length($string) {
+    $char: str-slice($string, $i, $i);
+    
+    @if $char == "-" and $numeric == "" {
+      $is-negative: true;
+    }
+    @else if $char == "." and str-index($numeric, ".") == null {
+      $numeric: $numeric + $char;
+    }
+    @else if $char >= "0" and $char <= "9" {
+      $numeric: $numeric + $char;
+      $found-number: true;
+    }
+  }
+  
+  @if $found-number {
+    $result: 0;
+    $decimal-index: str-index($numeric, ".");
+    
+    @if $decimal-index {
+      $integer-part: str-slice($numeric, 1, $decimal-index - 1);
+      $decimal-part: str-slice($numeric, $decimal-index + 1);
+      
+      @if $integer-part == "" { $integer-part: "0"; }
+      
+      $result: parse-integer($integer-part);
+      
+      $divisor: 1;
+      @for $i from 1 through str-length($decimal-part) {
+        $divisor: $divisor * 10;
+        $digit: parse-integer(str-slice($decimal-part, $i, $i));
+        $result: $result + ($digit / $divisor);
+      }
+    } @else {
+      $result: parse-integer($numeric);
+    }
+    
+    @return if($is-negative, -$result, $result);
+  }
+  
+  @return $string;
+}
+
+@function parse-integer($string) {
+  $result: 0;
+  
+  @for $i from 1 through str-length($string) {
+    $char: str-slice($string, $i, $i);
+    $result: $result * 10 + (str-index("0123456789", $char) - 1);
+  }
+  
+  @return $result;
+}
+
+// 兼容性别名
+@function div($dividend, $divisor) {
+  @return safe-div($dividend, $divisor);
+}
+
+@function calc-strip-unit($number) {
+  @return strip-unit($number);
+}
+
+@function to-number($string) {
+  @return parse-number($string);
+}
+
+@function to-integer($string) {
+  @return parse-integer($string);
+}

@@ -1,0 +1,33 @@
+<template>
+  <view
+    class="clear-btn"
+    @tap="clearOcrData"
+  >清除缓存数据</view>
+</template>
+<style>
+</style>
+<script
+  setup
+  lang="uts"
+>
+  import { useOcrStore } from "@/stores/ocr";
+  import { useDictStore } from "@/stores/dict";
+  import { useSettingStore } from "@/stores/setting";
+
+  function clearOcrData() {
+    uni.showModal({
+      title: '确认清理',
+      content: '将清空所有本地缓存、历史记录和邮箱设置，是否继续？',
+      success: (res) => {
+        if (res.confirm) {
+          // 依次调用各个 Store 的 clearStore 方法
+          useDictStore().clearStore();
+          useOcrStore().clearStore();
+          useSettingStore().clearStore();
+
+          uni.showToast({ title: '清理完成', icon: 'success' });
+        }
+      }
+    });
+  }
+</script>

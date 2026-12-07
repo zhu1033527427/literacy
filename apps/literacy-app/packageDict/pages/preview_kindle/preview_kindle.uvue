@@ -1,0 +1,35 @@
+<template>
+  <view>
+    <view
+      class="mizige-wrapper"
+      v-html="html"
+    ></view>
+  </view>
+</template>
+
+<script setup>
+  import { ref } from "vue";
+  import { onLoad } from '@dcloudio/uni-app';
+  import { useOcrStore } from "@/stores/ocr";
+  import { useDictStore } from "@/stores/dict";
+  import { useSettingStore } from "@/stores/setting";
+  import { buildKindle } from '@/utils/buildKindle.js';
+
+  const ocrStore = useOcrStore();
+  const dictStore = useDictStore();
+
+  const html = ref('');
+
+  onLoad(async (options) => {
+    let id = options.id;
+    let item = ocrStore.list.find(item => item.id == id);
+    if (item) {
+      const { segments } = item;
+      const res = await dictStore.querySegmentsWithCache(segments);
+      html.value = res.reduce((prev, current) => {
+        const data = buildKindle(current);
+        return prev + data.html;
+      }, '');
+    }
+  });
+</script>

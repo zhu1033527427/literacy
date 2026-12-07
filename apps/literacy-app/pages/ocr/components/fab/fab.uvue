@@ -1,0 +1,312 @@
+<template>
+  <!-- 遮罩：展开时覆盖全屏，点击收起 -->
+  <view
+    v-if="expanded"
+    class="fab-mask"
+    @click="collapse"
+  ></view>
+
+  <!-- 定位容器：尺寸恒等于主按钮，translate 只影响它 -->
+  <view
+    class="fab-root"
+    ref="rootRef"
+    :style="rootStyle"
+  >
+    <!-- 子菜单：绝对定位，不占 root 空间 -->
+    <view
+      v-if="expanded && items.length > 0"
+      class="fab-menu"
+      :class="menuDirection === 'up' ? 'fab-menu--up' : 'fab-menu--down'"
+    >
+      <view
+        v-for="(item, index) in items"
+        :key="index"
+        class="fab-menu-item"
+        :style="{ backgroundColor: itemBgColor }"
+        @click="onItemClick(item, index)"
+      >
+        <image
+          v-if="item.iconPath"
+          :src="item.iconPath"
+          class="fab-menu-icon"
+        />
+        <text class="fab-menu-text">{{ item.text }}</text>
+      </view>
+    </view>
+
+    <!-- 主按钮：touch 只绑在这，和菜单项互不影响 -->
+    <view
+      class="fab-btn"
+      :style="btnStyle"
+      @touchstart="onTouchstart"
+      @touchmove.stop="onTouchmove"
+      @touchend="onTouchend"
+    >
+      <slot></slot>
+    </view>
+  </view>
+</template>
+
+<script
+  setup
+  lang="uts"
+>
+  import { ref, computed, onMounted, nextTick, watchEffect } from 'vue';
+
+  interface FabItem {
+    iconPath ?: string;
+    text : string;
+  }
+
+  const props = withDefaults(defineProps<{
+    items ?: FabItem[];
+    bgColor ?: string;
+    itemBgColor ?: string;
+    rightGap ?: number;
+    bottomGap ?: number;
+    size ?: number;
+    axis ?: string;
+    magnetic ?: string;
+    boundaryGap ?: number;
+  }>(), {
+    items: () => [],
+    bgColor: '#bd770f',
+    itemBgColor: '#c19a6b',
+    rightGap: 24,
+    bottomGap: 80,
+    size: 0,
+    axis: 'y',
+    magnetic: 'x',
+    boundaryGap: 0,
+  });
+
+  const emit = defineEmits(['customClick', 'trigger', 'offsetChange']);
+
+  const rootRef = ref<UniElement | null>(null);
+  const _x = ref(-9999);
+  const _y = ref(-9999);
+  const width = ref(56);
+  const height = ref(56);
+  const initialized = ref(false);
+  const dragging = ref(false);
+  const expanded = ref(false);
+
+  let startX = 0;
+  let startY = 0;
+  let startLeft = 0;
+  let startTop = 0;
+  let moved = false;
+
+  const info = uni.getWindowInfo();
+  const windowWidth = ref(info.windowWidth);
+  const windowHeight = ref(info.windowHeight);
+
+  // 菜单展开方向：上方空间够就向上，否则向下
+  const menuDirection = computed(() : string => {
+    if (props.items.length === 0) return 'up';
+    const estH = props.items.length * 50 + 12;
+    return _y.value > estH + 20 ? 'up' : 'down';
+  });
+
+  const rootStyle = computed(() : Map<string, any> => {
+    const style = new Map<string, any>();
+    // #ifndef APP
+    style.set('transform', `translate(${_x.value}px, ${_y.value}px)`);
+    style.set('transition-duration', dragging.value || !initialized.value ? '0ms' : '200ms');
+    // #endif
+    if (props.size > 0) {
+      style.set('width', `${props.size}px`);
+      style.set('height', `${props.size}px`);
+    }
+    return style;
+  });
+
+  const btnStyle = computed(() : Map<string, any> => {
+    const style = new Map<string, any>();
+    if (props.bgColor) style.set('background-color', props.bgColor);
+    return style;
+  });
+
+  const clamp = (v : number, min : number, max : number) : number => {
+    if (v < min) return min;
+    if (v > max) return max;
+    return v;
+  };
+
+  const collapse = () => { expanded.value = false; };
+
+  const measure = () => {
+    if (!rootRef.value) return;
+    rootRef.value.getBoundingClientRectAsync()?.then((rect) => {
+      width.value = rect.width;
+      height.value = rect.height;
+      _x.value = windowWidth.value - rect.width - props.rightGap;
+      _y.value = windowHeight.value - rect.height - props.bottomGap;
+      initialized.value = true;
+    });
+  };
+
+  const onTouchstart = (e : UniTouchEvent) => {
+    if (props.axis === 'lock') return;
+    const t = e.touches[0];
+    startX = t.clientX;
+    startY = t.clientY;
+    startLeft = _x.value;
+    startTop = _y.value;
+    moved = false;
+    dragging.value = true;
+  };
+
+  const onTouchmove = (e : UniTouchEvent) => {
+    if (props.axis === 'lock') return;
+    const t = e.touches[0];
+    const dx = t.clientX - startX;
+    const dy = t.clientY - startY;
+
+    if (!moved && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
+      moved = true;
+      // 拖拽开始，若菜单展开先收起
+      if (expanded.value) expanded.value = false;
+    }
+
+    if (props.axis === 'x' || props.axis === 'xy') {
+      const maxX = windowWidth.value - width.value - props.boundaryGap;
+      _x.value = clamp(startLeft + dx, props.boundaryGap, maxX);
+    }
+    if (props.axis === 'y' || props.axis === 'xy') {
+      const maxY = windowHeight.value - height.value - props.boundaryGap;
+      _y.value = clamp(startTop + dy, props.boundaryGap, maxY);
+    }
+  };
+
+  const onTouchend = (e : UniTouchEvent) => {
+    dragging.value = false;
+
+    // 没有有效位移 → 点击
+    if (!moved) {
+      if (props.items.length > 0) {
+        expanded.value = !expanded.value;
+      } else {
+        emit('customClick', e);
+      }
+      return;
+    }
+
+    // 拖拽结束：磁吸 + 通知位置
+    nextTick(() => {
+      if (props.magnetic === 'x') {
+        const mid = (windowWidth.value - width.value) / 2;
+        _x.value = _x.value < mid
+          ? props.boundaryGap
+          : windowWidth.value - width.value - props.boundaryGap;
+      }
+      if (props.magnetic === 'y') {
+        const mid = (windowHeight.value - height.value) / 2;
+        _y.value = _y.value < mid
+          ? props.boundaryGap
+          : windowHeight.value - height.value - props.boundaryGap;
+      }
+      emit('offsetChange', [_x.value, _y.value]);
+    });
+  };
+
+  const onItemClick = (item : FabItem, index : number) => {
+    expanded.value = false;
+    emit('trigger', { index, item });
+  };
+
+  // #ifdef APP
+  watchEffect(() => {
+    if (!rootRef.value) return;
+    rootRef.value.style.setProperty('transform', `translate(${_x.value}px, ${_y.value}px)`);
+    rootRef.value.style.setProperty(
+      'transition-duration',
+      dragging.value || !initialized.value ? '0ms' : '200ms'
+    );
+  });
+  // #endif
+
+  onMounted(() => {
+    nextTick(() => measure());
+  });
+</script>
+
+<style lang="scss">
+  /* 遮罩 */
+  .fab-mask {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.3);
+    z-index: 998;
+  }
+
+  /* 定位容器：透明，尺寸即按钮尺寸，菜单绝对定位不会撑大它 */
+  .fab-root {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 56px;
+    height: 56px;
+    z-index: 999;
+    will-change: transform;
+    overflow: visible;
+  }
+
+  /* 主按钮 */
+  .fab-btn {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    user-select: none;
+  }
+
+  /* 子菜单公共样式 */
+  .fab-menu {
+    position: absolute;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  .fab-menu--up {
+    bottom: calc(100% + 12px);
+  }
+
+  .fab-menu--down {
+    top: calc(100% + 12px);
+  }
+
+  /* 菜单项 */
+  .fab-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 110rpx;
+    height: 110rpx;
+    margin: 10rpx;
+    border-radius: 100%;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    white-space: nowrap;
+    line-height: 30rpx;
+  }
+
+  .fab-menu-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .fab-menu-text {
+    color: #ffffff;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+</style>

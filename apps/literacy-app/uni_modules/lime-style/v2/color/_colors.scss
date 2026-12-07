@@ -1,0 +1,26 @@
+// ==================== 浅色模式主题配置 ====================
+// 用户可覆盖这些变量来自定义主题
+// 暗黑模式请使用 dark.scss
+
+// 品牌色
+$lime-primary-color: #3283ff !default;
+
+// 功能色
+$lime-error-color: #FF4D4F !default;
+$lime-warning-color: #ffb400 !default;
+$lime-info-color: $lime-primary-color !default;
+$lime-success-color: #34c471 !default;
+
+// 快捷别名
+$blue: $lime-primary-color !default;
+$red: $lime-error-color !default;
+$orange: $lime-warning-color !default;
+$green: $lime-success-color !default;
+
+// 浅色模式基准色
+$lime-bg-base: #FFFFFF !default;
+$lime-text-base: #000000 !default;
+
+// 暗黑模式基准色（可单独覆盖）
+$lime-bg-base-dark: #141414 !default;
+$lime-text-base-dark: #FFFFFF !default;

@@ -1,0 +1,130 @@
+<template>
+  <view class="cards">
+    <l-swipe-cell
+      v-for="(item, i) in props.list"
+      :key="item.id"
+      class="card-item"
+    >
+      <view
+        class="card"
+        @click="goto(item.id)"
+      >
+        <view class="cover">
+          <image
+            class="cover-image"
+            :src="item.image"
+            mode="aspectFill"
+          />
+        </view>
+        <view class="info">
+          <text class="title">{{ item.title }}</text>
+          <view class="meta">
+            <text class="segment-badge">{{ item.segments.length }} 个文本</text>
+          </view>
+        </view>
+      </view>
+      <template #right>
+        <view
+          class="action action-delete"
+          @click="deleteItem(item.id)"
+        >删除</view>
+        <view
+          class="action action-top"
+          @click="pushToKindle(item.id)"
+        >推kindle</view>
+      </template>
+    </l-swipe-cell>
+  </view>
+</template>
+<script
+  setup
+  lang="uts"
+>
+  import { ref, watchEffect } from "vue";
+
+  const props = defineProps(["list"]);
+  const emit = defineEmits(["delete", "pushToKindle"]);
+
+  function deleteItem(id : number) {
+    emit("delete", id);
+  }
+
+  function pushToKindle(id : number) {
+    emit("pushToKindle", id);
+  }
+
+  function goto(id) {
+    uni.navigateTo({
+      url: '/packageDict/pages/preview_kindle/preview_kindle?id=' + id
+    });
+  }
+</script>
+<style scoped>
+  .cards {
+    padding: 0 40rpx 40rpx;
+  }
+
+  .card-item {
+    margin: 20rpx 10rpx 0;
+  }
+
+  .card {
+    padding: 10rpx;
+    background-color: #fff;
+    border-radius: 10rpx;
+  }
+
+  .cover {
+    width: 100%;
+    /* 不写 height */
+  }
+
+  .cover-image {
+    width: 100%;
+    display: block;
+  }
+
+  .info {
+    min-height: 0;
+    padding: 12rpx;
+  }
+
+  .title {
+    font-size: 28rpx;
+    color: #333;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .meta {
+    display: inline-block;
+  }
+
+  .segment-badge {
+    font-size: 20rpx;
+    color: #ff6b81;
+    background-color: #fff0f3;
+    padding: 6rpx 14rpx;
+    border-radius: 999rpx;
+    margin: 10rpx 0;
+  }
+
+  .action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 160rpx;
+    color: #fff;
+  }
+
+  .action-delete {
+    background: #670000c4;
+  }
+
+  .action-top {
+    background: #906d44;
+  }
+</style>

@@ -1,0 +1,9 @@
+@use '../mixins/_create.scss' as *;
+// ==================== 圆角（Border Radius）====================
+$radius-xs:   create-var('radius-xs', 2px, false) !default;
+$radius-sm:   create-var('radius-sm', 4px, false) !default;
+$radius-base: create-var('radius-base', 6px, false) !default;
+$radius-md:   create-var('radius-md', 8px, false) !default;
+$radius-lg:   create-var('radius-lg', 12px, false) !default;
+$radius-xl:   create-var('radius-xl', 16px, false) !default;
+$radius-full: create-var('radius-full', 9999px, false) !default;

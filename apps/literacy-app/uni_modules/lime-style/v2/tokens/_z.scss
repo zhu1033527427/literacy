@@ -1,0 +1,26 @@
+@use '../mixins/_create.scss' as *;
+
+// ==================== Z-Index 层级系统 ====================
+// 动态层级从 700 开始，每次 +1，最高可达 999
+// 固定层级从 900 开始
+// 注意：官方 web header 是 998，所以我们的 modal 需要 ≥ 998
+
+// ┌─────────────────────────────────────────────────────┐
+// │                   z-index 层级                      │
+// ├─────────────────────────────────────────────────────┤
+// │  998    z-modal         模态框                      │
+// │  997    z-modal-back    模态框背景（遮罩层）        │
+// │  990    z-popover      气泡提示                    │
+// │  980    z-tooltip       工具提示                    │
+// │  970    z-fixed         固定定位（FAB等）           │
+// │  960    z-sticky       吸顶元素                    │
+// │  950    z-dropdown      下拉菜单                   │
+// └─────────────────────────────────────────────────────┘
+
+$z-dropdown:    create-var('z-dropdown', 950, false);
+$z-sticky:      create-var('z-sticky', 960, false);
+$z-fixed:       create-var('z-fixed', 970, false);
+$z-tooltip:     create-var('z-tooltip', 980, false);
+$z-popover:     create-var('z-popover', 990, false);
+$z-modal-back:  create-var('z-modal-back', 997, false);
+$z-modal:       create-var('z-modal', 998, false);

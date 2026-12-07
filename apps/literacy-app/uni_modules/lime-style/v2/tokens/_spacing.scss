@@ -1,0 +1,11 @@
+@use '../mixins/_create.scss' as *;
+// ==================== 间距（Spacing）====================
+// Tailwind 风格：xs → sm → base → md → lg → xl → 2xl → 3xl
+$space-xs:   create-var('space-xs', 4px, false) !default;
+$space-sm:   create-var('space-sm', 8px, false) !default;
+$space-base: create-var('space-base', 12px, false) !default;
+$space-md:   create-var('space-md', 16px, false) !default;
+$space-lg:   create-var('space-lg', 24px, false) !default;
+$space-xl:   create-var('space-xl', 32px, false) !default;
+$space-2xl:  create-var('space-2xl', 48px, false) !default;
+$space-3xl:  create-var('space-3xl', 64px, false) !default;

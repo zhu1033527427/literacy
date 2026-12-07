@@ -1,0 +1,174 @@
+<template>
+  <view class="page">
+    <view class="container">
+      <view class="quick">
+        <view
+          class="quick-card"
+          @click="gotoOcr"
+        >
+          <view class="quick-icon">
+            <text class="quick-emoji">
+              📷
+            </text>
+          </view>
+          <view class="quick-texts">
+            点这里上传照片，自动出结果
+          </view>
+        </view>
+      </view>
+      <!-- 物品列表 -->
+      <view class="section-header">
+        <text class="section-title">
+          我的物品
+        </text>
+        <text class="section-count">
+          {{ list.length }}样
+        </text>
+      </view>
+      <item-list
+        :list="list"
+        @delete="ocrStore.removeItem"
+        @pushToKindle="handlePushToKindle"
+      />
+    </view>
+  </view>
+</template>
+<script
+  setup
+  lang="uts"
+>
+  import { watch } from "vue";
+  import ItemList from "./components/item-list/item-list.uvue";
+
+  import { useOcrStore } from "@/stores/ocr";
+  import { useDictStore } from "@/stores/dict";
+  import { useSettingStore } from "@/stores/setting";
+
+  import { storeToRefs } from "pinia";
+  import { onLoad } from "@dcloudio/uni-app";
+  import { pushToKindle } from "@/api/pushToKindle.ts";
+  import { buildKindle } from '@/utils/buildKindle.js';
+  import { pathToBase64 } from 'image-tools';
+
+  const ocrStore = useOcrStore();
+  const { list } = storeToRefs(ocrStore);
+
+  const settingStore = useSettingStore();
+  const { kindleMail } = storeToRefs(settingStore);
+
+  onLoad(() => {
+    ocrStore.initFromStorage();
+    settingStore.initFromStorage();
+  });
+
+  async function handlePushToKindle(id) {
+    const item = list.value.find((it) => it.id === id);
+    if (!item) return uni.showToast({ title: "未找到该条目", icon: "none" });
+    if (!kindleMail.value) return uni.showToast({ title: "请先设置Kindle邮箱", icon: "none" });
+    if (!item.segments) return uni.showToast({ title: "该条目没有内容", icon: "none" });
+
+    uni.showLoading({ title: "发送中...", mask: true });
+    try {
+      const dictStore = useDictStore();
+      const parsedSegments = await dictStore.querySegmentsWithCache(item.segments);
+      const chapters = parsedSegments.map(seg => buildKindle(seg)).filter(Boolean);
+
+      // 封面单独兜底：加载失败或没有图片时用空字符串，不影响推送
+      let coverBase64 = '';
+      if (item.image) {
+        try {
+          coverBase64 = (await pathToBase64(item.image)) || '';
+        } catch (e) {
+          console.warn('[pushToKindle] 封面加载失败，使用空封面:', e);
+          coverBase64 = '';
+        }
+      }
+
+      const params = {
+        to: kindleMail.value,
+        title: item.title || "未命名文档",
+        chapters,
+        cover: coverBase64 || ''
+      };
+      const result = await pushToKindle(params);
+      if (!result?.success) throw new Error(result?.message || "发送失败");
+
+      uni.hideLoading();
+      uni.showToast({ title: "发送成功", icon: "success" });
+    } catch (error) {
+      console.error("[pushToKindle] 异常:", error);
+      uni.hideLoading();
+      uni.showToast({ title: error?.message || "发送异常，请重试", icon: "none" });
+    }
+  }
+  function gotoOcr(id : number) {
+    uni.navigateTo({ url: "/pages/ocr/ocr" });
+  }
+</script>
+<style>
+  .page {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: rgba(212, 171, 121, 0.4);
+  }
+
+  /* ===== 快捷入口 ===== */
+  .quick {
+    padding: 30rpx 30rpx 10rpx;
+  }
+
+  .quick-card {
+    flex-direction: row;
+    align-items: center;
+    border-radius: 28rpx;
+    padding: 30rpx 26rpx;
+    background-image: linear-gradient(135deg, #ffe5ec 0%, #fff3e0 100%);
+    box-shadow: 0 8rpx 24rpx rgba(255, 155, 155, 0.18);
+  }
+
+  .quick-icon {
+    width: 88rpx;
+    height: 88rpx;
+    border-radius: 50%;
+    background-color: #ffffff;
+    align-items: center;
+    justify-content: center;
+    margin-right: 20rpx;
+  }
+
+  .quick-emoji {
+    font-size: 48rpx;
+  }
+
+  .quick-texts {
+    flex: 1;
+    font-size: 34rpx;
+    font-weight: bold;
+    color: #e8556d;
+  }
+
+  /* ===== 区块标题 ===== */
+  .section-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 36rpx 40rpx 8rpx;
+  }
+
+  .section-title {
+    font-size: 36rpx;
+    font-weight: bold;
+    color: #5b4b8a;
+  }
+
+  .section-count {
+    font-size: 22rpx;
+    color: #b08850;
+    background-color: #ffedd5;
+    padding: 8rpx 18rpx;
+    border-radius: 999rpx;
+  }
+</style>

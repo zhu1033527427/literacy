@@ -1,0 +1,25 @@
+// ==================== v2 新版样式系统 ====================
+//
+// 使用方式：
+//   组件样式：@use '@/uni_modules/lime-style/v2' as *;
+//   暗黑模式：额外引入 @use '@/uni_modules/lime-style/v2/dark' as *;
+//
+// 文件结构：
+//   - color/_colors.scss:    种子颜色（品牌色、功能色、基准色）
+//   - tokens/_colorGen.scss: 颜色生成算法
+//   - tokens/_motion.scss:   动效配置（时长、缓动曲线）
+//   - tokens/_spacing.scss:  间距
+//   - tokens/_font.scss:     字体
+//   - tokens/_radius.scss:   圆角
+//   - tokens/colors.scss:    色阶、基础角色
+//   - tokens/index.scss:     统一导出
+//   - config.scss:           公共配置（prefix 等）
+//   - dark.scss:             暗黑模式入口
+//   - mixins/:               跨平台布局 mixins
+//
+
+
+@forward './config';
+@forward './tokens';
+@forward './mixins';
+// @forward './dark';

@@ -1,0 +1,649 @@
+// ==========================================
+// v2 Layout Mixins
+// ==========================================
+
+/**
+ * 通用基础样式
+ * 语义：uni-app 项目的通用容器 (Position + BoxSizing + FlexColumn)
+ */
+@mixin layout {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+}
+
+/**
+ * 粘性定位
+ * 语义：单独设置 position: sticky
+ */
+@mixin sticky {
+	/* #ifndef UNI-APP-X && APP || APP-NVUE */
+	position: sticky;
+	/* #endif */
+}
+
+/**
+ * 块级显示
+ * 语义：单独设置 display: block
+ */
+@mixin block {
+	/* #ifndef UNI-APP-X && APP || APP-NVUE */
+	display: block;
+	/* #endif */
+}
+
+@mixin flex {
+  display: flex;
+}
+
+/**
+ * 行内弹性布局
+ * 兼容处理：Nvue/uvue 环境降级为 flex
+ */
+@mixin inline-flex {
+  /* #ifndef UNI-APP-X && APP || APP-NVUE */
+  display: inline-flex;
+  /* #endif */
+  /* #ifdef UNI-APP-X && APP || APP-NVUE */
+  display: flex;
+  /* #endif */
+}
+
+@mixin inline-block {
+  /* #ifndef UNI-APP-X && APP || APP-NVUE */
+  display: inline-block;
+  /* #endif */
+}
+
+@mixin inline {
+  /* #ifndef UNI-APP-X && APP || APP-NVUE */
+  display: inline;
+  /* #endif */
+}
+
+/**
+ * 自定义元素宿主选择器
+ * 兼容处理：App 原生环境不支持 :host
+ */
+@mixin host {
+  /* #ifndef UNI-APP-X && APP || APP-NVUE */
+  :host {
+    @content;
+  }
+  /* #endif */
+  /* #ifdef UNI-APP-X && APP || APP-NVUE */
+  @if false {
+    @content;  
+  }
+  /* #endif */
+}
+
+@mixin flex-col {
+  flex-direction: column;
+}
+
+@mixin flex-row {
+  flex-direction: row;
+}
+
+// ==========================================
+// Flex 布局快捷 mixins
+// ==========================================
+
+/**
+ * Flex 居中
+ * 语义：同时垂直和水平居中
+ */
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/**
+ * Flex 垂直居中
+ * 语义：垂直居中
+ */
+@mixin flex-align-center {
+  display: flex;
+  align-items: center;
+}
+
+/**
+ * Flex 水平居中
+ * 语义：水平居中
+ */
+@mixin flex-justify-center {
+  display: flex;
+  justify-content: center;
+}
+
+/**
+ * Flex 两端对齐
+ * 语义：justify-content: space-between
+ */
+@mixin flex-between {
+  display: flex;
+  justify-content: space-between;
+}
+
+/**
+ * Flex 两端对齐 + 垂直居中
+ * 语义：两端对齐 + 垂直居中
+ */
+@mixin flex-between-center {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/**
+ * Flex 环绕对齐
+ * 语义：justify-content: space-around
+ */
+@mixin flex-around {
+  display: flex;
+  justify-content: space-around;
+}
+
+/**
+ * Flex 换行
+ * 语义：flex-wrap: wrap
+ */
+@mixin flex-wrap {
+  flex-wrap: wrap;
+}
+
+/**
+ * Flex 不换行
+ * 语义：flex-wrap: nowrap
+ */
+@mixin flex-nowrap {
+  flex-wrap: nowrap;
+}
+
+/**
+ * Flex 占满剩余空间
+ * 语义：flex: 1
+ */
+@mixin flex-1 {
+  flex: 1;
+}
+
+/**
+ * Flex 自动
+ * 语义：flex: auto
+ */
+@mixin flex-auto {
+  flex: auto;
+}
+
+/**
+ * Flex 不伸缩
+ * 语义：flex: none
+ */
+@mixin flex-none {
+  flex: none;
+}
+
+// ==========================================
+// 交互 Mixins
+// ==========================================
+
+/**
+ * 鼠标指针样式
+ * $val: 默认为 pointer, 可选 auto 或其他标准值
+ * 特性：自动过滤 App 原生环境
+ */
+@mixin cursor($val: pointer) {
+  /* #ifndef UNI-APP-X && APP || APP-NVUE */
+    @if $val == p or $val == pointer {
+      cursor: pointer;
+    } @else if $val == a or $val == auto {
+      cursor: auto;
+    } @else {
+      cursor: $val;
+    }
+  /* #endif */
+}
+
+/**
+ * 文本选择控制
+ * $val: 
+ *   - none: 禁止选中
+ *   - auto: 默认
+ *   - 其他: text, all 等
+ */
+@mixin user-select($val: auto) {
+  /* #ifndef UNI-APP-X && APP || APP-NVUE */
+    @if $val == n or $val == none {
+      user-select: none;
+    } @else if $val == a or $val == auto {
+      user-select: auto;
+    } @else {
+      user-select: $val;
+    }
+  /* #endif */
+}
+
+/**
+ * 触摸行为控制
+ * $val: 
+ *   - none: 禁止所有手势，常用于防止下拉刷新/回弹
+ *   - auto: 默认
+ *   - 其他: pan-x, pan-y, manipulation 等
+ */
+@mixin touch-action($val: auto) {
+  /* #ifndef UNI-APP-X && APP || APP-NVUE */
+    @if $val == n or $val == none {
+      touch-action: none;
+    } @else if $val == a or $val == auto {
+      touch-action: auto;
+    } @else {
+      touch-action: $val;
+    }
+  /* #endif */
+}
+
+/**
+ * 通用动画
+ * 无默认值，完全透传参数
+ * 用法: @include anim(l-cursor-flicker, 1s, infinite);
+ */
+@mixin anim($args...) {
+  /* #ifndef UNI-APP-X && APP || APP-NVUE */
+  animation: $args;
+  /* #endif */
+}
+
+@mixin keyframes($name) {
+	
+	/* #ifdef UNI-APP-X && APP || APP-NVUE */
+	$should-generate-keyframes: false;
+	/* #endif */
+	/* #ifndef UNI-APP-X && APP || APP-NVUE */
+	$should-generate-keyframes: true;
+	/* #endif */
+	
+	@if $should-generate-keyframes {
+	    @keyframes #{$name} {
+			@content;
+	    }
+	} @else {
+	    
+	}
+}
+
+// ==========================================
+// 伪元素 Mixins
+// ==========================================
+
+/**
+ * 简易伪元素 after
+ */
+@mixin after {
+  /* #ifndef UNI-APP-X && APP || APP-NVUE */
+  &::after {
+    @content;
+  }
+  /* #endif */
+  /* #ifdef UNI-APP-X && APP || APP-NVUE */
+  @content;
+  /* #endif */
+}
+
+/**
+ * 高级伪元素
+ * $type: 'before' | 'after'
+ * $mode: 'class' (Nvue下生成类名) | 'default' (直接输出样式)
+ */
+@mixin pseudo($type: 'after', $mode: 'default') {
+  @if not index(('before', 'after'), $type) {
+    @error "Invalid type: #{$type}. Expected 'before' or 'after'.";
+  }
+
+  /* #ifndef UNI-APP-X && APP || APP-NVUE */
+    // Web/H5/小程序：标准伪元素
+    &::#{$type} {
+      content: '';
+      @content;
+    }
+  /* #endif */
+
+  /* #ifdef UNI-APP-X && APP || APP-NVUE */
+    // App 原生环境 (Nvue/uvue)
+    @if $mode == 'class' {
+      &__#{$type} {
+        @content;
+      }
+    } @else {
+      @content;
+    }
+  /* #endif */
+}
+
+/**
+ * 安全区域适配 - 通用版本
+ * 自动区分 H5/小程序 (env/constant) 和 App/Native (css变量)
+ * 
+ * 用法: @include safe-area(top, padding);
+ */
+@mixin safe-area($position: bottom, $type: padding) {
+  // $position: top | bottom | left | right
+  // $type: padding | margin | null（直接使用 $position 作为属性名，如 bottom）
+
+  /* #ifndef UNI-APP-X && APP || UNI-APP-X && WEB */
+    // H5 / 小程序端：使用 env() 和 constant() 兼容旧版 iOS
+    @if $type {
+      #{$type}-#{$position}: constant(safe-area-inset-#{$position});
+      #{$type}-#{$position}: env(safe-area-inset-#{$position});
+    } @else {
+      #{$position}: constant(safe-area-inset-#{$position});
+      #{$position}: env(safe-area-inset-#{$position});
+    }
+  /* #endif */
+
+  /* #ifdef UNI-APP-X && APP || UNI-APP-X && WEB */
+    // App / 原生端：使用 uni-app 提供的 CSS 变量
+    @if $type {
+      #{$type}-#{$position}: var(--uni-safe-area-inset-#{$position});
+    } @else {
+      #{$position}: var(--uni-safe-area-inset-#{$position});
+    }
+  /* #endif */
+}
+
+/**
+ * 安全区域 - Padding 版本
+ * 用法: @include safe-area-padding(top);
+ */
+@mixin safe-area-padding($position: bottom) {
+  @include safe-area($position, padding);
+}
+
+/**
+ * 安全区域适配 - Margin 版本
+ * 用法：@include safe-area-margin(top);
+ */
+@mixin safe-area-margin($position: bottom) {
+  @include safe-area($position, margin);
+}
+
+// ==========================================
+// 状态栏适配 Mixins
+// ==========================================
+
+/**
+ * 状态栏高度占位
+ * 用法：@include status-bar-height;
+ */
+@mixin status-bar-height {
+  height: var(--status-bar-height, 0px);
+}
+
+/**
+ * 状态栏高度占位 - padding 版本
+ * 用法：@include status-bar-padding;
+ */
+@mixin status-bar-padding {
+  padding-top: var(--status-bar-height, 0px);
+}
+
+/**
+ * 状态栏高度占位 - margin 版本
+ * 用法：@include status-bar-margin;
+ */
+@mixin status-bar-margin {
+  margin-top: var(--status-bar-height, 0px);
+}
+
+// ==========================================
+// 文本截断 Mixins
+// ==========================================
+
+/**
+ * 单行文本省略
+ * 用法：@include text-ellipsis;
+ * 说明：需配合宽度限制使用
+ */
+@mixin text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/**
+ * 多行文本省略（平台差异版）
+ * 
+ * 平台支持情况：
+ * - Web/小程序：使用 -webkit-line-clamp
+ * - App Android/iOS：使用 lines 属性（非蒸汽模式）
+ * - App HarmonyOS 蒸汽模式：不支持多行省略（max-lines 是组件属性，不是 CSS 样式）
+ * 
+ * 用法：@include text-ellipsis-lines(2);
+ */
+@mixin text-ellipsis-lines($lines: 2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  
+  /* #ifndef UNI-APP-X && APP */
+  /* Web/小程序/App 非蒸汽模式：使用 -webkit-line-clamp */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: $lines;
+  /* #endif */
+  
+  /* #ifdef UNI-APP-X && APP */
+  /* App 非蒸汽模式：使用 lines 属性 */
+  lines: $lines;
+  /* #endif */
+  
+  /* 注意：App 蒸汽模式的多行省略需要使用 text 组件的 max-lines 属性，不支持 CSS */
+}
+
+/**
+ * 强制换行
+ * 用法：@include text-break;
+ * 说明：uni-app x 不支持 word-break / word-wrap / overflow-wrap
+ */
+@mixin text-break {
+  /* #ifndef UNI-APP-X && APP || APP-NVUE */
+  word-wrap: break-word;
+  word-break: break-all;
+  overflow-wrap: break-word;
+  /* #endif */
+}
+
+/**
+ * 长单词/URL 换行
+ * 用法：@include word-break;
+ *       @include word-break(break-all);
+ * 说明：break-word 允许在任意位置断行，比 break-all 更温和
+ *       uni-app x 不支持 word-break / word-wrap / overflow-wrap 属性
+ */
+@mixin word-break($val: break-word) {
+  /* #ifndef UNI-APP-X && APP || APP-NVUE */
+  word-break: $val;
+  word-wrap: $val;
+  overflow-wrap: $val;
+  /* #endif */
+}
+
+/**
+ * 强制不换行
+ * 用法：@include text-nowrap;
+ */
+@mixin text-nowrap {
+  white-space: nowrap;
+}
+
+// ==========================================
+// 绝对定位快捷方式
+// ==========================================
+
+/**
+ * 绝对定位 - 全宽覆盖
+ * 用法：@include absolute-fill;
+ */
+@mixin absolute-fill {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+/**
+ * 绝对定位 - 左上
+ * 用法：@include absolute-top-left;
+ */
+@mixin absolute-top-left {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/**
+ * 绝对定位 - 右上
+ * 用法：@include absolute-top-right;
+ */
+@mixin absolute-top-right {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+/**
+ * 绝对定位 - 左下
+ * 用法：@include absolute-bottom-left;
+ */
+@mixin absolute-bottom-left {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+
+/**
+ * 绝对定位 - 右下
+ * 用法：@include absolute-bottom-right;
+ */
+@mixin absolute-bottom-right {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+}
+
+/**
+ * 绝对定位 - 水平居中
+ * 用法：@include absolute-center-x;
+ */
+@mixin absolute-center-x {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/**
+ * 绝对定位 - 垂直居中
+ * 用法：@include absolute-center-y;
+ */
+@mixin absolute-center-y {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/**
+ * 绝对定位 - 全屏居中
+ * 用法：@include absolute-center;
+ */
+@mixin absolute-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/**
+ * 固定定位 - 全屏覆盖
+ * 用法：@include fixed-fill;
+ */
+@mixin fixed-fill {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+// ==========================================
+// 工具 Mixins
+// ==========================================
+
+/**
+ * 清除内外边距
+ * 用法：@include reset-spacing;
+ */
+@mixin reset-spacing {
+  margin: 0;
+  padding: 0;
+}
+
+/**
+ * 隐藏元素（保留布局）
+ * 用法：@include hidden;
+ */
+@mixin hidden {
+  visibility: hidden;
+}
+
+/**
+ * 隐藏元素（不保留布局）
+ * 用法：@include none;
+ */
+@mixin none {
+  display: none;
+}
+
+/**
+ * 点击态 - 不透明度
+ * 用法：@include active-opacity(0.8);
+ */
+@mixin active-opacity($opacity: 0.8) {
+  opacity: $opacity;
+  /* #ifndef UNI-APP-X && APP || APP-NVUE */
+  transition: opacity 0.2s;
+  /* #endif */
+}
+
+/**
+ * 缩放点击态
+ * 用法：@include active-scale(0.95);
+ */
+@mixin active-scale($scale: 0.95) {
+  transform: scale($scale);
+  /* #ifndef UNI-APP-X && APP || APP-NVUE */
+  transition: transform 0.2s;
+  /* #endif */
+}
+
+// ==========================================
+// 变换 Function
+// ==========================================
+
+/**
+ * 兼容 Translate 变换
+ * H5/小程序: translate3d(x, y, z)
+ * App/Native: translate(x, y)
+ */
+@function t3d($x: 0, $y: 0, $z: 0) {
+  /* #ifdef UNI-APP-X && APP */
+    @return translate($x, $y);
+  /* #endif */
+  
+  /* #ifndef UNI-APP-X && APP */
+    @return translate3d($x, $y, $z);
+  /* #endif */
+}

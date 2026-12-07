@@ -1,0 +1,112 @@
+<template>
+  <button
+    :class="['pick-btn', { 'pick-btn-disabled': disabledPick }]"
+    :disabled="disabledPick"
+    @tap="onPick"
+  >
+    选择图片（最多9张）
+  </button>
+</template>
+
+<script
+  setup
+  lang="uts"
+>
+  import { test } from "@/utils/test";
+  import { ref } from "vue";
+  import { generateId } from '@/utils/generate-id';
+  const disabledPick = ref(false);
+
+  const emit = defineEmits(["add"]);
+  const dictService = uniCloud.importObject('dictService');
+
+  /** 选图片 */
+  const chooseImages = async () => {
+    let res = await uni
+      .chooseMedia({
+        count: 9,
+        mediaType: ["image"], // 只选图片
+        sourceType: ["album",
+          "camera"],
+        sizeType: ["compressed"] // 压缩
+      })
+      .catch((err) => {
+        uni.showToast({
+          title: err.errMsg,
+          icon: "none",
+          duration: 2000,
+          mask: true
+        });
+      });
+    if (!res) return;
+    return res.tempFiles.map((file) => file.tempFilePath);
+  };
+  // 调用微信 ocr
+  const ocr = async (filePath) => {
+    const result = await wx.serviceMarket.invokeService({
+      service: "wx79ac3de8be320b71",
+      api: "OcrAllInOne",
+      data: {
+        data_type: 3,
+        // 用 CDN 方法标记要上传并转换成 HTTP URL 的文件
+        img_url: new wx.serviceMarket.CDN({
+          type: "filePath",
+          filePath
+        }),
+        ocr_type: 8 // 通用文字，可按需改成参数
+      }
+    });
+    if (!result) return;
+    const {
+      data: {
+        ocr_comm_res: { items }
+      }
+    } = result;
+    let chars = items.reduce((prev, item) => prev + item.text, "");
+    return chars;
+  };
+  // 点击选图
+  const onPick = async () => {
+    const paths = await chooseImages();
+    if (!paths) return;
+
+    disabledPick.value = true;
+    const list = [];
+
+    try {
+      for (let index = 0, j = paths.length; index < j; index++) {
+        const image = paths[index];
+        try {
+          const chars = await ocr(image);
+          if (!chars) continue;
+
+          const segments = await dictService.parseText(chars);
+          const item = { id: generateId(), image, segments };
+
+          list.push(item);
+          // 关键：每完成一个就通知父组件，立即渲染
+          emit("add", item);
+        } catch (e) {
+          console.error("识别失败", image, e);
+          // 单张失败不影响后续
+        }
+      }
+    } finally {
+      disabledPick.value = false;
+    }
+    return list;
+  };
+</script>
+<style scoped>
+  .pick-btn {
+    background: #c19a6b;
+    color: #ffffff;
+    box-shadow: 0 6rpx 16rpx rgba(173, 137, 91, 0.322);
+  }
+
+  .pick-btn-disabled {
+    background: #dbc6af;
+    color: #f7efde;
+    box-shadow: none;
+  }
+</style>

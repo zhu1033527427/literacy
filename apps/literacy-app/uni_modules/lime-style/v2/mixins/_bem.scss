@@ -1,0 +1,407 @@
+/** 
+ * BEM 混合器系统 v2
+ * 基于 Sass Modules (sass:list, sass:selector) 
+ * 
+ * 使用示例： 
+ * @include bem('button') { 
+ *   @include e('icon', 'text') { 
+ *   } 
+ *   
+ *   @include m('primary', 'large') { 
+ *   } 
+ * } 
+ * 
+ * 生成： 
+ * .l-button {...} 
+ * .l-button__icon {...} 
+ * .l-button__text {...} 
+ * .l-button--primary {...} 
+ * .l-button--large {...} 
+ */
+
+@use 'sass:list'; 
+@use 'sass:selector'; 
+@use 'sass:string';
+@use 'sass:meta';
+@use '../config' as *; 
+
+$lime-namespace: $prefix !default; 
+$lime-block-separator: '-' !default; 
+$lime-element-separator: '__' !default; 
+$lime-modifier-separator: '--' !default; 
+$lime-child-separator: '-' !default; 
+
+$lime-current-block: '';
+
+$_debug-bem: false !default; 
+
+/** 
+ * 调试输出 
+ * @param $message 调试消息
+ * @param $value 调试值 (可选)
+ */ 
+@mixin _debug($message, $value: null) { 
+  @if $_debug-bem { 
+    @debug 'BEM Debug: #{$message}' + if($value, ': #{$value}', ''); 
+  } 
+} 
+
+/** 
+ * 统一参数校验 
+ * @param $name 名称
+ * @param $type 类型 (block, element, modifier)
+ * @return 验证后的名称
+ */ 
+@function _validate($name, $type: 'block') { 
+  @if not $name { 
+    @error 'BEM #{$type} 名称不能为空'; 
+  } 
+  @if meta.type-of($name) != 'string' { 
+    @error 'BEM #{$type} 名称必须是字符串'; 
+  } 
+  @if string.index($name, ' ') { 
+    @warn 'BEM #{$type} 名称不应包含空格: "#{$name}"'; 
+  } 
+  @return $name; 
+} 
+
+/** 
+ * 生成基础类名前缀 
+ * @param $block 块名称
+ * @return 块类名
+ */ 
+@function _get-block-class($block) { 
+  @return '.#{$lime-namespace}#{$lime-block-separator}#{$block}'; 
+} 
+
+/** 
+ * BEM 块定义 
+ * @param $block 块名称
+ */ 
+@mixin bem($block) { 
+  @include _debug('开始定义块', $block);
+  $validated-block: _validate($block, 'block'); 
+  $selector: _get-block-class($validated-block); 
+  $lime-current-block: $selector !global; 
+  @include _debug('块选择器', $selector);
+
+  #{$selector} { 
+    @content; 
+  } 
+  @include _debug('块定义完成', $block);
+} 
+
+/** 
+ * 检查是否为块级选择器
+ * @param $selector 选择器
+ * @return 是否为块级选择器
+ */
+@function is-block($selector) {
+	@return $selector + '' == $lime-current-block;
+}
+
+/** 
+ * 元素定义 (支持多参数) 
+ * @param $elements 元素名称列表
+ */ 
+@mixin e($elements...) { 
+  @include _debug('开始定义元素', $elements);
+  $selectors: (); 
+  $parent: &;
+  
+  @each $element in $elements { 
+    $validated-element: _validate($element, 'element'); 
+    
+    @if $parent and not is-block($parent) {
+      @error '不允许在 @include e() 内部使用 @include e()，请使用 @include c() 来定义子元素';
+    } @else {
+      $full-element: '#{$lime-current-block}#{$lime-element-separator}#{$validated-element}'; 
+      @include _debug('元素选择器', $full-element);
+      $selectors: list.append($selectors, $full-element, $separator: comma); 
+    }
+  } 
+
+  @at-root { 
+    #{$selectors} { 
+      @content; 
+    } 
+  } 
+  @include _debug('元素定义完成');
+} 
+
+/** 
+ * 修饰符定义 (支持多参数) 
+ * @param $modifiers 修饰符名称列表
+ */ 
+@mixin m($modifiers...) { 
+  @include _debug('开始定义修饰符', $modifiers);
+  $parent: &; 
+  $selectors: (); 
+
+  @each $modifier in $modifiers { 
+    $validated-modifier: _validate($modifier, 'modifier'); 
+    $mod-suffix: '#{$lime-modifier-separator}#{$validated-modifier}'; 
+    $new-selectors: selector.append($parent, $mod-suffix); 
+    @include _debug('修饰符选择器', $new-selectors);
+    $selectors: list.join($selectors, $new-selectors, $separator: comma); 
+  } 
+
+  @at-root { 
+    #{$selectors} { 
+      @content; 
+    } 
+  } 
+  @include _debug('修饰符定义完成');
+}
+
+/** 
+ * 修饰符变体 - 用单个连字符连接
+ * 用于在已有 modifier 基础上追加新的 modifier，生成像 block--modifier1-modifier2 这样的类名
+ * @param $modifiers 修饰符名称列表
+ */ 
+@mixin v($modifiers...) { 
+  @include _debug('开始定义修饰符变体', $modifiers);
+  $parent: &; 
+  $selectors: (); 
+
+  @if not $parent {
+    @error 'v mixin 必须在修饰符内部使用，不能在根级别使用';
+  }
+  
+  @each $p in $parent {
+    $parent-str: '#{$p}';
+    @if not string.index($parent-str, $lime-modifier-separator) {
+      @error 'v mixin 必须在修饰符内部使用，父级选择器 #{$p} 不是一个修饰符';
+    }
+  }
+
+  @each $modifier in $modifiers { 
+    $validated-modifier: _validate($modifier, 'modifier'); 
+    @each $p in $parent {
+      $new-selector: '#{$p}-#{$validated-modifier}';
+      $selectors: list.append($selectors, $new-selector, $separator: comma); 
+    }
+  } 
+
+  @at-root { 
+    #{$selectors} { 
+      @content; 
+    } 
+  } 
+  @include _debug('修饰符变体完成');
+} 
+
+/** 
+ * 子元素 - 用单个连字符连接
+ * 专门用于生成父级状态类名，与 v 区分
+ * @param $elements 元素名称列表
+ */ 
+@mixin c($elements...) { 
+  @include _debug('开始定义子元素', $elements);
+  $parent: &; 
+  $selectors: (); 
+
+  @if not $parent {
+    @error 'c mixin 必须在块级或元素内部使用，不能在根级别使用';
+  }
+  
+  @each $p in $parent {
+    $parent-str: '#{$p}';
+    @if string.index($parent-str, $lime-modifier-separator) {
+      @error 'c mixin 不能在变体内部使用，父级选择器 #{$p} 是一个变体';
+    }
+  }
+
+  @each $element in $elements { 
+    $validated-element: _validate($element, 'element'); 
+    @each $p in $parent {
+      $new-selector: '#{$p}#{$lime-child-separator}#{$validated-element}';
+      $selectors: list.append($selectors, $new-selector, $separator: comma); 
+    }
+  } 
+
+  @at-root { 
+    #{$selectors} { 
+      @content; 
+    } 
+  } 
+  @include _debug('子元素定义完成');
+} 
+
+/** 
+ * 非修饰符定义 (m-not) 
+ * @param $modifiers 修饰符名称列表
+ */ 
+@mixin m-not($modifiers...) { 
+  $parent: &; 
+  $selectors: (); 
+
+  $last-part: list.nth(selector.parse($parent), -1); 
+
+  @each $modifier in $modifiers { 
+    $validated-modifier: _validate($modifier, 'modifier'); 
+    $not-val: '#{$last-part}#{$lime-modifier-separator}#{$validated-modifier}'; 
+    $new-selector: selector.replace($parent, '&', '&:not(#{$not-val})'); 
+    $selectors: list.join($selectors, $new-selector, $separator: comma); 
+  } 
+
+  @at-root { 
+    #{$selectors} { 
+      @content; 
+    } 
+  } 
+}
+
+/** 
+ * 修饰符交集 (m-intersect) 
+ * @param $modifiers 修饰符名称列表
+ */ 
+@mixin m-intersect($modifiers...) { 
+  $parent: &; 
+  $final-selectors: (); 
+
+  @each $p in $parent { 
+    $combined: $p; 
+    @each $modifier in $modifiers { 
+      $validated-modifier: _validate($modifier, 'modifier'); 
+      $combined: '#{$combined}#{$lime-modifier-separator}#{$validated-modifier}'; 
+    } 
+    $final-selectors: list.append($final-selectors, $combined, $separator: comma); 
+  } 
+
+  @at-root { 
+    #{$final-selectors} { 
+      @content; 
+    } 
+  } 
+}
+
+/** 
+ * 根修饰符 (m-root) 
+ * 用于：块修饰符影响内部元素 
+ * @param $modifiers 修饰符名称列表
+ */ 
+@mixin m-root($modifiers...) { 
+  $selectors: (); 
+  
+  @each $modifier in $modifiers { 
+    $validated-modifier: _validate($modifier, 'modifier'); 
+    $selectors: list.append($selectors, '#{$lime-current-block}#{$lime-modifier-separator}#{$validated-modifier}', $separator: comma); 
+  } 
+
+  @at-root { 
+    #{$selectors} { 
+      & { 
+        @content; 
+      } 
+    } 
+  } 
+} 
+
+/**
+ * 元素修饰符
+ * @param $element 元素名称
+ * @param $modifiers 修饰符名称列表
+ */
+@mixin em($element, $modifiers...) { 
+  @include e($element) { 
+    @include m($modifiers...) { 
+      @content; 
+    } 
+  } 
+} 
+
+/**
+ * 根元素
+ * @param $elements 元素名称列表
+ */
+@mixin e-root($elements...) { 
+  $selectors: (); 
+  
+  @each $element in $elements { 
+    $validated-element: _validate($element, 'element'); 
+    $full-element: '#{$lime-current-block}#{$lime-element-separator}#{$validated-element}'; 
+    $selectors: list.append($selectors, $full-element, $separator: comma); 
+  } 
+
+  @at-root { 
+    #{$selectors} { 
+      @content; 
+    } 
+  } 
+} 
+
+/**
+ * 最后一个根元素
+ * @param $elements 元素名称列表
+ */
+@mixin e-last-root($elements...) { 
+  $selectors: (); 
+  
+  @each $element in $elements { 
+    $validated-element: _validate($element, 'element'); 
+    $full-element: '#{$lime-current-block}#{$lime-element-separator}#{$validated-element}'; 
+    $selectors: list.append($selectors, $full-element, $separator: comma); 
+  } 
+
+  @at-root { 
+    #{$selectors} { 
+      &:last-child { 
+        @content; 
+      } 
+    } 
+  } 
+} 
+
+/**
+ * 根修饰符交集
+ * @param $modifiers 修饰符名称列表
+ */
+@mixin m-root-intersect($modifiers...) { 
+  $parent: &; 
+  $final-selectors: (); 
+
+  @each $p in $parent { 
+    $combined: $p; 
+    @each $modifier in $modifiers { 
+      $validated-modifier: _validate($modifier, 'modifier'); 
+      $combined: '#{$combined}#{$lime-modifier-separator}#{$validated-modifier}'; 
+    } 
+    $final-selectors: list.append($final-selectors, $combined, $separator: comma); 
+  } 
+
+  @at-root { 
+    #{$final-selectors} { 
+      & { 
+        @content; 
+      } 
+    } 
+  } 
+} 
+
+/**
+ * 根元素修饰符
+ * @param $element 元素名称
+ * @param $modifiers 修饰符名称列表
+ */
+@mixin em-root($element, $modifiers...) { 
+  @include e-root($element) { 
+    @include m($modifiers...) { 
+      @content; 
+    } 
+  } 
+} 
+
+/**
+ * 块内容
+ */
+@mixin b() { 
+  & { 
+    @content; 
+  } 
+} 
+
+
+@function bem-ns($str) {
+  @return $lime-namespace + $lime-block-separator + $str;
+}

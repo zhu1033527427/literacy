@@ -1,0 +1,107 @@
+<template>
+  <view class="page">
+    <view class="form">
+      <!-- 收件人 -->
+      <view
+        class="field"
+        style="border-bottom: 1rpx solid #333;"
+      >
+        <text class="label">kindle 邮箱</text>
+        <input
+          v-model="kindleMail"
+          type="email"
+          placeholder="请输入邮箱"
+          @blur="handleKindleEmailBlur"
+        />
+        <text
+          v-if="errMsg"
+          class="error"
+        >{{ errMsg }}</text>
+      </view>
+      <view class="field">
+        <clear />
+      </view>
+    </view>
+  </view>
+</template>
+
+<script
+  setup
+  lang="uts"
+>
+  import { ref } from "vue";
+  import Clear from "./components/clear/clear.uvue";
+  import { useSettingStore } from "@/stores/setting";
+
+  const settingStore = useSettingStore();
+
+  const kindleMail = ref(settingStore.kindleMail || "");
+  const errMsg = ref("");
+
+  function saveKindleMail() {
+    settingStore.setKindleMail(kindleMail.value);
+  }
+
+  function validateEmail() : boolean {
+    const val = kindleMail.value.trim();
+    if (!val) {
+      errMsg.value = "请输入邮箱";
+      return false;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+      errMsg.value = "邮箱格式不正确";
+      return false;
+    }
+    errMsg.value = "";
+    return true;
+  }
+
+  function handleKindleEmailBlur() {
+    if (validateEmail()) {
+      saveKindleMail();
+    }
+  }
+</script>
+
+<style scoped>
+  .page {
+    min-height: 100vh;
+    background: #f5f6f8;
+    padding: 24rpx;
+    box-sizing: border-box;
+  }
+
+  .form {
+    background: #fff;
+    border-radius: 16rpx;
+    padding: 32rpx;
+  }
+
+  .field {
+    margin-bottom: 32rpx;
+  }
+
+  .label {
+    display: block;
+    font-size: 28rpx;
+    color: #333;
+    margin-bottom: 12rpx;
+    font-weight: 500;
+  }
+
+  .input {
+    height: 80rpx;
+    line-height: 80rpx;
+    padding: 0 20rpx;
+    background: #f7f8fa;
+    border-radius: 10rpx;
+    font-size: 28rpx;
+    border: 1rpx solid #e5e6eb;
+  }
+
+  .error {
+    color: #e74c3c;
+    font-size: 26rpx;
+    margin-top: 8rpx;
+  }
+</style>

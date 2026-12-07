@@ -1,0 +1,53 @@
+@use './_functions' as *;
+
+$use-css-var: true !default; 
+@function create-var($name, $values...) {
+	$value-list: $values;
+	$css-value: null;
+	$use-css-var-local: $use-css-var;
+	$is-boolean-last: false;
+	
+	@if length($value-list) == 0 {
+		@return '';
+	} @else {
+		$last-index: length($value-list);
+		$last-value: nth($value-list, $last-index);
+		
+		@if type-of($last-value) == "bool" {
+			/* #ifdef UNI-APP-X && APP || APP-NVUE */
+			$use-css-var-local: $last-value;
+			/* #endif */ 
+			$is-boolean-last: true;
+		}
+		
+		$first-value-index: 1;
+		$last-value-index: if($is-boolean-last, $last-index - 1, $last-index);
+		
+		@if $first-value-index <= $last-value-index {
+			/* #ifndef VUE2 */
+			$css-value: nth($value-list, $first-value-index);
+			/* #endif */
+			/* #ifdef VUE2 */
+			$css-value: rpx-to-px(nth($value-list, $first-value-index));
+			/* #endif */
+			
+			@if $last-value-index >= 2 {
+			    @for $i from 2 through $last-value-index {
+				/* #ifndef VUE2 */
+				$css-value: $css-value + ", " + nth($value-list, $i);
+				/* #endif */
+				/* #ifdef VUE2 */
+				$css-value: $css-value + ", " + rpx-to-px(nth($value-list, $i));
+				/* #endif */
+			    }
+			}
+			
+		}
+	}
+	
+	@if $use-css-var-local {
+		@return var(--l-#{$name}, #{$css-value});
+	} @else {
+		@return $css-value;
+	}
+}

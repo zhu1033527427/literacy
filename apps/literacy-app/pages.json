@@ -1,0 +1,68 @@
+{
+  "pages": [{
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "拍照提字"
+      }
+    },
+    {
+      "path": "pages/ocr/ocr",
+      "style": {
+        "enablePullDownRefresh": false,
+        "disableScroll": true,
+        "navigationBarTitleText": "拍拍"
+      }
+    },
+    {
+      "path": "pages/user/user",
+      "style": {
+        "navigationBarTitleText": "我的"
+      }
+    }
+  ],
+  "subPackages": [{
+    "root": "packageDict",
+    "pages": [{
+      "path": "pages/preview_kindle/preview_kindle",
+      "style": {
+        "navigationBarTitleText": "预览"
+      }
+    }]
+  }],
+  "preloadRule": {
+    "pages/index/index": {
+      "network": "all",
+      "packages": [
+        "packageDict"
+      ]
+    }
+  },
+  "tabBar": {
+    "color": "#7A7E83",
+    "selectedColor": "#3cc51f",
+    "borderStyle": "black",
+    "backgroundColor": "#ffffff",
+    "list": [{
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/user/user",
+        "text": "我的"
+      }
+    ]
+  },
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "uni-app x",
+    "navigationBarBackgroundColor": "#F8F8F8",
+    "backgroundColor": "#F8F8F8"
+  },
+  "uniIdRouter": {},
+  "easycom": {
+    "autoscan": true,
+    "custom": {
+      "^l-swipe-cell$": "@/uni_modules/lime-swipe-cell/components/l-swipe-cell/l-swipe-cell.uvue"
+    }
+  }
+}

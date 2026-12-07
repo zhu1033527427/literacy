@@ -1,0 +1,162 @@
+{
+  "id": "lime-style",
+  "displayName": "lime-style",
+  "version": "2.1.1",
+  "description": "lime-style 设计系统，提供统一的颜色 Token、间距、圆角、字体等设计变量，支持 uni-app / uni-app x 蒸汽模式",
+  "keywords": [
+    "lime-style"
+],
+  "repository": "",
+  "engines": {
+    "HBuilderX": "^3.1.0",
+    "uni-app": "^4.44",
+    "uni-app-x": "^4.61"
+  },
+  "dcloudext": {
+    "type": "sdk-js",
+    "sale": {
+      "regular": {
+        "price": "0.00"
+      },
+      "sourcecode": {
+        "price": "0.00"
+      }
+    },
+    "contact": {
+      "qq": ""
+    },
+    "declaration": {
+      "ads": "无",
+      "data": "无",
+      "permissions": "无"
+    },
+    "npmurl": "",
+    "darkmode": "x",
+    "i18n": "x",
+    "widescreen": "x",
+    "vapor": "x"
+  },
+  "uni_modules": {
+    "dependencies": [],
+    "encrypt": [],
+    "platforms": {
+      "cloud": {
+        "tcb": "√",
+        "aliyun": "√",
+        "alipay": "√"
+      },
+      "client": {
+        "uni-app": {
+          "vue": {
+            "vue2": {
+                "extVersion": "2.1.1",
+                "minVersion": ""
+            },
+            "vue3": {
+                "extVersion": "2.1.1",
+                "minVersion": ""
+            }
+          },
+          "web": {
+            "safari": {
+                "extVersion": "2.1.1",
+                "minVersion": ""
+            },
+            "chrome": {
+                "extVersion": "2.1.1",
+                "minVersion": ""
+            }
+          },
+          "app": {
+            "vue": {
+                "extVersion": "2.1.1",
+                "minVersion": ""
+            },
+            "nvue": {
+                "extVersion": "2.1.1",
+                "minVersion": ""
+            },
+            "android": {
+              "extVersion": "2.1.1",
+              "minVersion": "22"
+            },
+            "ios": {
+                "extVersion": "2.1.1",
+                "minVersion": ""
+            },
+            "harmony": {
+                "extVersion": "2.1.1",
+                "minVersion": ""
+            }
+          },
+          "mp": {
+            "weixin": {
+                "extVersion": "2.1.1",
+                "minVersion": ""
+            },
+            "alipay": {
+                "extVersion": "2.1.1",
+                "minVersion": ""
+            },
+            "toutiao": {
+                "extVersion": "2.1.1",
+                "minVersion": ""
+            },
+            "baidu": {
+                "extVersion": "2.1.1",
+                "minVersion": ""
+            },
+            "kuaishou": {
+                "extVersion": "2.1.1",
+                "minVersion": ""
+            },
+            "jd": {
+                "extVersion": "2.1.1",
+                "minVersion": ""
+            },
+            "harmony": "-",
+            "qq": "-",
+            "lark": "-",
+            "xhs": "-"
+          },
+          "quickapp": {
+            "huawei": "-",
+            "union": "-"
+          }
+        },
+        "uni-app-x": {
+          "web": {
+            "safari": {
+                "extVersion": "2.1.1",
+                "minVersion": ""
+            },
+            "chrome": {
+                "extVersion": "2.1.1",
+                "minVersion": ""
+            }
+          },
+          "app": {
+            "android": {
+              "extVersion": "2.1.1",
+              "minVersion": "22"
+            },
+            "ios": {
+                "extVersion": "2.1.1",
+                "minVersion": ""
+            },
+            "harmony": {
+                "extVersion": "2.1.1",
+                "minVersion": ""
+            }
+          },
+          "mp": {
+            "weixin": {
+                "extVersion": "2.1.1",
+                "minVersion": ""
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+// ==================== 暗黑模式主题 ====================
+// 使用方式：
+//   浅色模式：@use '@/uni_modules/lime-style/v2' as *;
+//   暗黑模式：@use '@/uni_modules/lime-style/v2' as *;
+//             @use '@/uni_modules/lime-style/v2/theme' as *;
+
+@forward './dark';

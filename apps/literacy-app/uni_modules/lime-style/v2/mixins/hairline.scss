@@ -1,0 +1,247 @@
+// ==========================================
+// Hairline 边框 Mixins
+// ==========================================
+
+/**
+ * Hairline 基础样式（伪元素方式）
+ */
+@mixin hairline-base {
+  position: absolute;
+  box-sizing: border-box;
+  content: ' ';
+  pointer-events: none;
+  transform-origin: center;
+}
+
+/**
+ * 四边边框
+ * @param $color 边框颜色
+ * @param $scale 缩放比例，默认 0.5
+ * @param $use-view 是否直接在元素上设置边框（适合有圆角的场景），默认 false
+ * @param $radius 圆角大小，仅伪元素模式生效
+ *        伪元素通过 top/right/bottom/left: -50% 放大 2 倍，
+ *        圆角需要同步放大才能在 scale 后保持一致
+ */
+@mixin hairline($color: $border-primary, $scale: 0.5, $use-view: false, $radius: null) {
+  /* #ifdef UNI-APP-X && APP */
+    border-width: 0.8px;
+    border-style: solid;
+    border-color: $color;
+    @if $radius != null {
+      border-radius: $radius;
+    }
+  /* #endif */
+  /* #ifndef UNI-APP-X && APP */
+    @if $use-view {
+      border-width: 1px;
+      border-style: solid;
+      border-color: $color;
+      @if $radius != null {
+        border-radius: $radius;
+      }
+    } @else {
+      &::after {
+        @include hairline-base;
+        top: -50%;
+        right: -50%;
+        bottom: -50%;
+        left: -50%;
+        border-width: 1px;
+        border-style: solid;
+        border-color: $color;
+        transform: scale($scale);
+        @if $radius != null {
+          border-radius: calc(#{$radius} * 2);
+        }
+      }
+    }
+  /* #endif */
+}
+
+/**
+ * 顶部边框
+ * @param $color 边框颜色
+ * @param $left 左边距
+ * @param $right 右边距
+ * @param $scale 缩放比例，默认 0.5
+ * @param $use-view 是否直接在元素上设置边框，默认 false
+ */
+@mixin hairline-top($color: $border-primary, $left: 0, $right: 0, $scale: 0.5, $use-view: false) {
+  /* #ifdef UNI-APP-X && APP */
+    border-top-width: 0.8px;
+    border-top-style: solid;
+    border-top-color: $color;
+  /* #endif */
+  /* #ifndef UNI-APP-X && APP */
+    @if $use-view {
+      border-top-width: 1px;
+      border-top-style: solid;
+      border-top-color: $color;
+    } @else {
+      &::after {
+        @include hairline-base;
+        top: 0;
+        right: $right;
+        left: $left;
+        // border-top: 1px solid $color;
+		height: 1px;
+		background-color: $color;
+        transform: scaleY($scale);
+      }
+    }
+  /* #endif */
+}
+
+/**
+ * 底部边框
+ * @param $color 边框颜色
+ * @param $left 左边距
+ * @param $right 右边距
+ * @param $scale 缩放比例，默认 0.5
+ * @param $use-view 是否直接在元素上设置边框，默认 false
+ */
+@mixin hairline-bottom($color: $border-primary, $left: 0, $right: 0, $scale: 0.5, $use-view: false) {
+  /* #ifdef UNI-APP-X && APP */
+    border-bottom-width: 0.8px;
+    border-bottom-style: solid;
+    border-bottom-color: $color;
+  /* #endif */
+  /* #ifndef UNI-APP-X && APP */
+    @if $use-view {
+      border-bottom-width: 1px;
+      border-bottom-style: solid;
+      border-bottom-color: $color;
+    } @else {
+      &::after {
+        @include hairline-base;
+        right: $right;
+        bottom: 0;
+        left: $left;
+        // border-bottom: 1px solid $color;
+		height: 1px;
+		background-color: $color;
+        transform: scaleY($scale);
+      }
+    }
+  /* #endif */
+}
+
+/**
+ * 左边框
+ * @param $color 边框颜色
+ * @param $scale 缩放比例，默认 0.5
+ * @param $use-view 是否直接在元素上设置边框，默认 false
+ */
+@mixin hairline-left($color: $border-primary, $scale: 0.5, $use-view: false) {
+  /* #ifdef UNI-APP-X && APP */
+    border-left-width: 0.8px;
+    border-left-style: solid;
+    border-left-color: $color;
+  /* #endif */
+  /* #ifndef UNI-APP-X && APP */
+    @if $use-view {
+      border-left-width: 1px;
+      border-left-style: solid;
+      border-left-color: $color;
+    } @else {
+      &::after {
+        @include hairline-base;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        border-left: 1px solid $color;
+        transform: scaleX($scale);
+      }
+    }
+  /* #endif */
+}
+
+/**
+ * 右边框
+ * @param $color 边框颜色
+ * @param $scale 缩放比例，默认 0.5
+ * @param $use-view 是否直接在元素上设置边框，默认 false
+ */
+@mixin hairline-right($color: $border-primary, $scale: 0.5, $use-view: false) {
+  /* #ifdef UNI-APP-X && APP */
+    border-right-width: 0.8px;
+    border-right-style: solid;
+    border-right-color: $color;
+  /* #endif */
+  /* #ifndef UNI-APP-X && APP */
+    @if $use-view {
+      border-right-width: 1px;
+      border-right-style: solid;
+      border-right-color: $color;
+    } @else {
+      &::after {
+        @include hairline-base;
+        top: 0;
+        bottom: 0;
+        right: 0;
+        border-right: 1px solid $color;
+        transform: scaleX($scale);
+      }
+    }
+  /* #endif */
+}
+
+/**
+ * 隐藏顶部边框
+ * 与 hairline-top 配合使用，在 borderless 状态下隐藏边框
+ */
+@mixin hairline-hide-top {
+  /* #ifndef UNI-APP-X && APP */
+    &::after {
+      display: none;
+    }
+  /* #endif */
+  /* #ifdef UNI-APP-X && APP */
+    border-top: none;
+  /* #endif */
+}
+
+/**
+ * 隐藏底部边框
+ * 与 hairline-bottom 配合使用，在 borderless 状态下隐藏边框
+ */
+@mixin hairline-hide-bottom {
+  /* #ifndef UNI-APP-X && APP */
+    &::after {
+      display: none;
+    }
+  /* #endif */
+  /* #ifdef UNI-APP-X && APP */
+    border-bottom: none;
+  /* #endif */
+}
+
+/**
+ * 隐藏左边框
+ * 与 hairline-left 配合使用，在 borderless 状态下隐藏边框
+ */
+@mixin hairline-hide-left {
+  /* #ifndef UNI-APP-X && APP */
+    &::after {
+      display: none;
+    }
+  /* #endif */
+  /* #ifdef UNI-APP-X && APP */
+    border-left: none;
+  /* #endif */
+}
+
+/**
+ * 隐藏右边框
+ * 与 hairline-right 配合使用，在 borderless 状态下隐藏边框
+ */
+@mixin hairline-hide-right {
+  /* #ifndef UNI-APP-X && APP */
+    &::after {
+      display: none;
+    }
+  /* #endif */
+  /* #ifdef UNI-APP-X && APP */
+    border-right: none;
+  /* #endif */
+}

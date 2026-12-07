@@ -1,0 +1,280 @@
+<!-- char-list.uvue -->
+<template>
+  <!-- 这里直接用解构出来的 selecting -->
+  <view
+    class="segments-box"
+    :class="{ 'selecting-mode': selecting }"
+  >
+    <view
+      class="segments-row"
+      @touchstart="onTouchStart"
+      @touchmove="onTouchMove"
+      @touchend="onTouchEnd"
+      @touchcancel="onTouchCancel"
+    >
+
+      <view
+        class="segments-item"
+        :class="{ 'is-selected': isSelected(segIdx), 'is-dup': !!seg.isDup }"
+        v-for="(seg, segIdx) in segments"
+        :key="segIdx"
+        @longpress="handleLongPress(segIdx)"
+      >
+
+        <template v-if="!hasEnglish(seg.text) && seg.text.length >= 2">
+          <text
+            v-for="(char, charIdx) in seg.text"
+            :key="charIdx"
+            class="word mi-cell"
+          >{{ char }}</text>
+        </template>
+        <text
+          v-else-if="!hasEnglish(seg.text)"
+          class="mi-cell"
+        >{{ seg.text }}</text>
+        <text
+          v-else
+          class="en-cell"
+        >{{ seg.text }}</text>
+      </view>
+
+      <view
+        class="add-cell"
+        @tap="showAddDialog"
+      >
+        <text class="add-icon">+</text>
+      </view>
+    </view>
+  </view>
+</template>
+
+<script
+  setup
+  lang="uts"
+>
+  import { getCurrentInstance } from 'vue';
+  import { useSwipeSelect } from '../../hooks/useSwipeSelect';
+
+  const props = defineProps(["segments"]);
+  const emit = defineEmits(["update:segments"]);
+  const instance = getCurrentInstance();
+
+  // 1. 初始化划词 Hook，解构出组件需要的方法和状态
+  const {
+    selecting,
+    isSelected,
+    handleLongPress,
+    onTouchStart,
+    onTouchMove,
+    onTouchEnd,
+    onTouchCancel,
+    clearSelection
+  } = useSwipeSelect(
+    instance,
+    '.segments-item', // 绑定需要测量的节点类名
+    (start, end) => {
+      // 松手后触发该回调，进入业务菜单
+      showActionMenu(start, end);
+    }
+  );
+
+  // 2. 以下是纯业务逻辑和 UI 辅助
+  const hasEnglish = (text : string) : boolean => {
+    return /[a-zA-Z0-9]/.test(text);
+  };
+
+  const showActionMenu = (start : number, end : number) => {
+    const items = props.segments.slice(start, end + 1);
+    const actions : string[] = [];
+    const keys : string[] = [];
+
+    if (items.length >= 2) { actions.push('合并'); keys.push('merge'); }
+    if (items.some((i : any) => i.text.length >= 2)) { actions.push('打散'); keys.push('split'); }
+    actions.push('删除'); keys.push('delete');
+
+    uni.showActionSheet({
+      itemList: actions,
+      success: (res) => {
+        const key = keys[res.tapIndex];
+        if (key === 'merge') doMerge(start, end);
+        else if (key === 'split') doSplit(start, end);
+        else if (key === 'delete') doDelete(start, end);
+      },
+      complete: () => clearSelection()
+    });
+  };
+
+  const doMerge = (start : number, end : number) => {
+    const segs = props.segments.slice(start, end + 1);
+    let merged = '';
+    for (let i = 0; i < segs.length; i++) {
+      const curText = segs[i].text;
+      if (i > 0) {
+        const prevText = segs[i - 1].text;
+        const prevChar = prevText.charAt(prevText.length - 1);
+        const curChar = curText.charAt(0);
+        const prevIsEn = /[a-zA-Z0-9]/.test(prevChar);
+        const curIsEn = /[a-zA-Z0-9]/.test(curChar);
+        const prevIsZh = /[\u4e00-\u9fa5]/.test(prevChar);
+        const curIsZh = /[\u4e00-\u9fa5]/.test(curChar);
+
+        if ((prevIsEn && curIsEn) || (prevIsEn && curIsZh) || (prevIsZh && curIsEn)) merged += ' ';
+      }
+      merged += curText;
+    }
+    const newSegments = [...props.segments];
+    newSegments.splice(start, end - start + 1, { text: merged });
+    emit("update:segments", newSegments);
+  };
+
+  const doSplit = (start : number, end : number) => {
+    const newSegs : any[] = [];
+    for (let i = start; i <= end; i++) {
+      const text = props.segments[i].text;
+      const parts = text.match(/[a-zA-Z0-9'’\-\.]+|[\u4e00-\u9fa5]/g) || [];
+      for (let j = 0; j < parts.length; j++) newSegs.push({ text: parts[j] });
+    }
+    const newSegments = [...props.segments];
+    newSegments.splice(start, end - start + 1, ...newSegs);
+    emit("update:segments", newSegments);
+  };
+
+  const doDelete = (start : number, end : number) => {
+    const newSegments = [...props.segments];
+    newSegments.splice(start, end - start + 1);
+    emit("update:segments", newSegments);
+  };
+
+  function showAddDialog() {
+    uni.showModal({
+      title: "添加文字",
+      content: "",
+      editable: true,
+      placeholderText: "输入要添加的字",
+      success: (res) => {
+        const content = res.content;
+        if (res.confirm && content != null && content != '') {
+          const newSegments = [...props.segments];
+          newSegments.push({ text: content });
+          emit("update:segments", newSegments);
+        }
+      }
+    });
+  }
+</script>
+
+<style scoped>
+  /* 样式保持你完美的版本不变 */
+  .segments-box {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .selecting-mode {
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .segments-row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .segments-item {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    max-width: 100%;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    margin: 3rpx;
+    padding: 1rpx;
+    transition: all 0.2s;
+  }
+
+  .segments-item.is-selected {
+    box-shadow: 0 0 5rpx rgba(0, 122, 255, 0.3);
+  }
+
+  .segments-item.is-dup {
+    box-shadow: 0 0 5rpx rgb(255, 86, 100);
+  }
+
+  .segments-item.is-dup .mi-cell {
+    border-color: rgb(255, 86, 100) !important;
+  }
+
+  .segments-item.is-selected .mi-cell,
+  .segments-item.is-selected .en-cell {
+    border-color: #007aff !important;
+    color: #007aff;
+    background: #e1f5fe !important;
+  }
+
+  .add-cell {
+    width: 52rpx;
+    height: 56rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2rpx dashed #c1ae98;
+    border-radius: 4rpx;
+    flex-shrink: 0;
+  }
+
+  .add-icon {
+    font-size: 30rpx;
+    color: #c1ae98;
+  }
+
+  .mi-cell {
+    width: 56rpx;
+    height: 60rpx;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1rpx solid #c1ae98;
+    font-size: 26rpx;
+    color: #362b1f;
+    background: linear-gradient(to right, transparent 48%, #ddd0be 48%, #ddd0be 52%, transparent 52%),
+      linear-gradient(to bottom, transparent 47%, #ddd0be 47%, #ddd0be 53%, transparent 53%),
+      linear-gradient(45deg, transparent 48%, #e8ddce 48%, #e8ddce 52%, transparent 52%),
+      linear-gradient(-45deg, transparent 48%, #e8ddce 48%, #e8ddce 52%, transparent 52%);
+    background-color: rgba(229, 218, 203, 0.01);
+  }
+
+  .en-cell {
+    max-width: 100%;
+    min-height: 60rpx;
+    padding: 4rpx 12rpx;
+    line-height: 52rpx;
+    text-align: center;
+    white-space: normal;
+    border: 1rpx solid #c1ae98;
+    border-radius: 4rpx;
+    background-color: rgba(229, 218, 203, 0.3);
+    color: #362b1f;
+    font-size: 26rpx;
+  }
+
+  .word {
+    border-color: #eabcdc;
+    background: linear-gradient(to right, transparent 48%, #eabcdc 48%, #eabcdc 52%, transparent 52%),
+      linear-gradient(to bottom, transparent 47%, #eabcdc 47%, #eabcdc 53%, transparent 53%),
+      linear-gradient(45deg, transparent 48%, #eabcdc 48%, #eabcdc 52%, transparent 52%),
+      linear-gradient(-45deg, transparent 48%, #eabcdc 48%, #eabcdc 52%, transparent 52%);
+    border-left: 1rpx solid #eabcdc;
+    border-top: 1rpx solid #eabcdc;
+    border-bottom: 1rpx solid #eabcdc;
+    border-right: none;
+  }
+
+  .word:last-child {
+    border-right: 1rpx solid #eabcdc;
+  }
+</style>

@@ -1,0 +1,20 @@
+@use '../mixins/_create.scss' as *;
+// ==================== 字体大小（Font Size）====================
+$font-size-xs:   create-var('font-size-xs', 10px, false) !default;
+$font-size-sm:   create-var('font-size-sm', 12px, false) !default;
+$font-size-base: create-var('font-size-base', 14px, false) !default;
+$font-size-md:   create-var('font-size-md', 16px, false) !default;
+$font-size-lg:   create-var('font-size-lg', 20px, false) !default;
+$font-size-xl:   create-var('font-size-xl', 24px, false) !default;
+$font-size-2xl:  create-var('font-size-2xl', 28px, false) !default;
+$font-size-3xl:  create-var('font-size-3xl', 36px, false) !default;
+
+// ==================== 字体族（Font Family）====================
+$font-family:    create-var('font-family', PingFang SC, Microsoft YaHei, Arial Regular, false) !default;
+$font-family-md: create-var('font-family-md', PingFang SC, Microsoft YaHei, Arial Medium, false) !default;
+
+// ==================== 行高（Line Height）====================
+$line-height:    create-var('line-height', 1.5714285714285714, false) !default;
+$line-height-sm: create-var('line-height-sm', 1.6666666666666667, false) !default;
+$line-height-md: create-var('line-height-md', 1.5, false) !default;
+$line-height-lg: create-var('line-height-lg', 1.4, false) !default;

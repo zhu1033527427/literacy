@@ -1,0 +1,17 @@
+{
+	"name": "pushToKindle",
+	"dependencies": {
+		"@voidberg/quarto": "^0.4.0",
+		"@web-std/file": "^3.0.3",
+		"epub-gen-memory": "^1.1.2",
+		"nodemailer": "^10.6.0",
+		"sharp": "^0.35.6"
+	},
+	"cloudFunction-config": {
+		"runtime": "Nodejs18"
+	},
+	"extensions": {},
+	"devDependencies": {
+		"esbuild": "^0.28.2"
+	}
+}

@@ -1,0 +1,215 @@
+<template>
+  <view class="page">
+    <view class="container">
+      <!-- 空状态 -->
+      <view
+        class="empty"
+        v-if="list.length === 0"
+      >
+        <text>
+          点击下方按钮开始拍照或选择相册图片
+        </text>
+      </view>
+      <!-- 有数据 -->
+      <view
+        class="img-list"
+        v-if="list.length > 0"
+      >
+        <card-list v-model:list="list" />
+      </view>
+      <!-- 选图片，调用微信 ocr -->
+      <view class="bottom-bar">
+        <PickerButton @add="onAdd" />
+      </view>
+    </view>
+    <fab
+      :items="fabItems"
+      bg-color="#bd770f"
+      item-bg-color="#c19a6b"
+      @trigger="onTrigger"
+    >
+      <image
+        src="/static/icons/plus.svg"
+        class="fab-plus-icon"
+      />
+    </fab>
+  </view>
+</template>
+
+<script
+  setup
+  lang="uts"
+>
+  import { onUnload } from "@dcloudio/uni-app";
+  import PickerButton from "./components/picker-button/picker-button.uvue";
+  import CardList from "./components/card-list/card-list.uvue";
+  import Fab from './components/fab/fab.uvue';
+  import { saveImageToPersistent } from "@/utils/saveImageToPersistent";
+  import { useOcrStore } from "@/stores/ocr";
+
+  const ocrStore = useOcrStore();
+  // 识别的临时列表
+  const list = ref([]);
+
+  const fabItems = [
+    { iconPath: '/static/icons/scatter.svg', text: '打散' },
+    { iconPath: '/static/icons/dedup.svg', text: '去重' },
+  ];
+
+  const onTrigger = (e : { index : number, item : FabItem; }) => {
+    if (e.index === 0) handleClickSplit();
+    else if (e.index === 1) handleClickDedupe();
+  };
+
+  // ===== 去重逻辑 =====
+  const handleClickDedupe = () => {
+    list.value = list.value.map(item => {
+      let { segments } = item;
+      return {
+        ...item,
+        segments: segments.filter(segment => !segment.isDup)
+      };
+    });
+  };
+
+  // ===== 打散逻辑 =====
+  const handleClickSplit = () => {
+    const _list = list.value.map(item => ({
+      ...item,
+      segments: item.segments.reduce((prev, current) => {
+        if (current.type === 'en') return [...prev, current];
+        let { text, ...item } = current;
+        return ([...prev, ...text.split('').map(item => ({ ...item, type: 'char', text: item }))]);
+      }, [])
+    }));
+    list.value = dup(_list);
+  };
+  const dup = (list) => {
+    const seen = new Set();
+    return list.map(item => {
+      let { segments } = item;
+      return {
+        ...item,
+        segments: segments.map(item => {
+          let { text } = item;
+          if (!!(seen.has(text))) {
+            return {
+              ...item,
+              isDup: true
+            };
+          } else {
+            seen.add(text);
+            return item;
+          }
+        })
+
+      };
+    });
+
+  };
+
+  const onAdd = (item) => {
+    const _list = [...list.value, item];
+    list.value = dup(_list);
+  };
+
+
+  // ===== 退出时只处理第一张图片（带压缩） =====
+  onUnload(async () => {
+    const [firstItem] = list.value;
+    if (!firstItem) return;
+
+    // 收集所有条目的识别结果
+    const segments = list.value.reduce((prev,
+      current) => [...prev,
+      ...current.segments],
+      []);
+
+    // 先压缩再持久化（节省空间）
+    let image = firstItem.image;
+    if (firstItem.image) {
+      try {
+        // 压缩图片
+        const compressResult = await new Promise<any>((resolve, reject) => {
+          uni.compressImage({
+            src: firstItem.image,
+            quality: 60, // 可以更低，60够用
+            compressedWidth: 800, // 封面不需要太大
+            success: resolve,
+            fail: reject
+          });
+        });
+
+        // 保存压缩后的图片
+        const savedPath = await saveImageToPersistent(compressResult.tempFilePath);
+        image = savedPath;
+      } catch (e) {
+        console.warn("压缩/持久化失败，使用原路径", e);
+      }
+    }
+
+    const summary = [
+      {
+        id: Date.now(),
+        image: image,
+        title: firstItem.segments.map(item => item.text).join(''),
+        segments
+      },
+      ...ocrStore.list
+    ];
+
+    ocrStore.setOcrStore(summary);
+    console.log("OCR页面退出，已保存数据：", summary);
+  });
+</script>
+
+<style scoped>
+  .page {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: rgba(241, 223, 196, 0.53);
+  }
+
+  .container {
+    padding: 20px 20px 0;
+  }
+
+  .empty {
+    margin-top: 40vh;
+    text-align: center;
+    font-size: 28rpx;
+    color: #836c52;
+  }
+
+  .img-list {
+    display: flex;
+    flex-direction: column;
+    padding: 16rpx;
+  }
+
+  .bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 20rpx 50rpx 40rpx;
+    background: linear-gradient(to top, rgba(244, 221, 178, 0.928), rgba(236, 209, 158, 0));
+    z-index: 299;
+  }
+
+  button {
+    height: 86rpx;
+    font-size: 29rpx;
+    border-radius: 43rpx;
+    line-height: 84rpx;
+    border: none;
+  }
+
+  .fab-plus-icon {
+    width: 28px;
+    height: 28px;
+  }
+</style>

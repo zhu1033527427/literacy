@@ -1,0 +1,172 @@
+@use '../color' as *;
+@use '../mixins/_create.scss' as *;
+@use './_oklchGen.scss' as *;
+
+// ==================== OKLCH 色阶（函数计算版本）====================
+// 使用 Sass 函数动态计算 OKLCH 色阶
+
+// ==================== 功能色 ====================
+$white: create-var('white', #FFFFFF, false);
+$black: create-var('black', #000000, false);
+
+// ==================== 主色（Primary）====================
+$primary-50:   create-var('primary-50', genOklchColor($lime-primary-color, 50), false);
+$primary-100:  create-var('primary-100', genOklchColor($lime-primary-color, 100), false);
+$primary-200:  create-var('primary-200', genOklchColor($lime-primary-color, 200), false);
+$primary-300:  create-var('primary-300', genOklchColor($lime-primary-color, 300), false);
+$primary-400:  create-var('primary-400', genOklchColor($lime-primary-color, 400), false);
+$primary-500:  create-var('primary-500', $lime-primary-color, false);
+$primary-600:  create-var('primary-600', genOklchColor($lime-primary-color, 600), false);
+$primary-700:  create-var('primary-700', genOklchColor($lime-primary-color, 700), false);
+$primary-800:  create-var('primary-800', genOklchColor($lime-primary-color, 800), false);
+$primary-900:  create-var('primary-900', genOklchColor($lime-primary-color, 900), false);
+$primary-950:  create-var('primary-950', genOklchColor($lime-primary-color, 950), false);
+
+// ==================== 成功色（Success）====================
+$success-50:   create-var('success-50', genOklchColor($lime-success-color, 50), false);
+$success-100:  create-var('success-100', genOklchColor($lime-success-color, 100), false);
+$success-200:  create-var('success-200', genOklchColor($lime-success-color, 200), false);
+$success-300:  create-var('success-300', genOklchColor($lime-success-color, 300), false);
+$success-400:  create-var('success-400', genOklchColor($lime-success-color, 400), false);
+$success-500:  create-var('success-500', $lime-success-color, false);
+$success-600:  create-var('success-600', genOklchColor($lime-success-color, 600), false);
+$success-700:  create-var('success-700', genOklchColor($lime-success-color, 700), false);
+$success-800:  create-var('success-800', genOklchColor($lime-success-color, 800), false);
+$success-900:  create-var('success-900', genOklchColor($lime-success-color, 900), false);
+$success-950:  create-var('success-950', genOklchColor($lime-success-color, 950), false);
+
+// ==================== 警告色（Warning）====================
+$warning-50:   create-var('warning-50', genOklchColor($lime-warning-color, 50), false);
+$warning-100:  create-var('warning-100', genOklchColor($lime-warning-color, 100), false);
+$warning-200:  create-var('warning-200', genOklchColor($lime-warning-color, 200), false);
+$warning-300:  create-var('warning-300', genOklchColor($lime-warning-color, 300), false);
+$warning-400:  create-var('warning-400', genOklchColor($lime-warning-color, 400), false);
+$warning-500:  create-var('warning-500', $lime-warning-color, false);
+$warning-600:  create-var('warning-600', genOklchColor($lime-warning-color, 600), false);
+$warning-700:  create-var('warning-700', genOklchColor($lime-warning-color, 700), false);
+$warning-800:  create-var('warning-800', genOklchColor($lime-warning-color, 800), false);
+$warning-900:  create-var('warning-900', genOklchColor($lime-warning-color, 900), false);
+$warning-950:  create-var('warning-950', genOklchColor($lime-warning-color, 950), false);
+
+// ==================== 错误色（Error）====================
+$error-50:   create-var('error-50', genOklchColor($lime-error-color, 50), false);
+$error-100:  create-var('error-100', genOklchColor($lime-error-color, 100), false);
+$error-200:  create-var('error-200', genOklchColor($lime-error-color, 200), false);
+$error-300:  create-var('error-300', genOklchColor($lime-error-color, 300), false);
+$error-400:  create-var('error-400', genOklchColor($lime-error-color, 400), false);
+$error-500:  create-var('error-500', $lime-error-color, false);
+$error-600:  create-var('error-600', genOklchColor($lime-error-color, 600), false);
+$error-700:  create-var('error-700', genOklchColor($lime-error-color, 700), false);
+$error-800:  create-var('error-800', genOklchColor($lime-error-color, 800), false);
+$error-900:  create-var('error-900', genOklchColor($lime-error-color, 900), false);
+$error-950:  create-var('error-950', genOklchColor($lime-error-color, 950), false);
+
+// ==================== 信息色（Info）====================
+$info-50:   create-var('info-50', genOklchColor($lime-info-color, 50), false);
+$info-100:  create-var('info-100', genOklchColor($lime-info-color, 100), false);
+$info-200:  create-var('info-200', genOklchColor($lime-info-color, 200), false);
+$info-300:  create-var('info-300', genOklchColor($lime-info-color, 300), false);
+$info-400:  create-var('info-400', genOklchColor($lime-info-color, 400), false);
+$info-500:  create-var('info-500', $lime-info-color, false);
+$info-600:  create-var('info-600', genOklchColor($lime-info-color, 600), false);
+$info-700:  create-var('info-700', genOklchColor($lime-info-color, 700), false);
+$info-800:  create-var('info-800', genOklchColor($lime-info-color, 800), false);
+$info-900:  create-var('info-900', genOklchColor($lime-info-color, 900), false);
+$info-950:  create-var('info-950', genOklchColor($lime-info-color, 950), false);
+
+// ==================== 中性色（Neutral）====================
+$gray-50:   create-var('gray-50', genOklchNeutral(1), false);
+$gray-100:  create-var('gray-100', genOklchNeutral(2), false);
+$gray-200:  create-var('gray-200', genOklchNeutral(3), false);
+$gray-300:  create-var('gray-300', genOklchNeutral(4), false);
+$gray-400:  create-var('gray-400', genOklchNeutral(5), false);
+$gray-500:  create-var('gray-500', genOklchNeutral(6), false);
+$gray-600:  create-var('gray-600', genOklchNeutral(7), false);
+$gray-700:  create-var('gray-700', genOklchNeutral(8), false);
+$gray-800:  create-var('gray-800', genOklchNeutral(9), false);
+$gray-900:  create-var('gray-900', genOklchNeutral(10), false);
+$gray-950:  create-var('gray-950', genOklchNeutral(11), false);
+
+// ==================== 交互状态色 ====================
+$primary-hover:   $primary-700;
+$primary-select:  $primary-100;
+$primary-active:  $primary-500;
+$success-hover:   $success-700;
+$success-select:  $success-100;
+$success-active:  $success-500;
+$warning-hover:   $warning-700;
+$warning-select:  $warning-100;
+$warning-active:  $warning-500;
+$error-hover:     $error-700;
+$error-select:    $error-100;
+$error-active:    $error-500;
+$info-hover:      $info-700;
+$info-select:     $info-100;
+$info-active:     $info-500;
+
+// ==================== 填充色 ====================
+$primary-fill:       $primary-50;
+$primary-fill-hover: $primary-100;
+$success-fill:       $success-50;
+$success-fill-hover: $success-100;
+$warning-fill:       $warning-50;
+$warning-fill-hover: $warning-100;
+$error-fill:         $error-50;
+$error-fill-hover:   $error-100;
+$info-fill:          $info-50;
+$info-fill-hover:    $info-100;
+
+// ==================== 基础角色（Base）====================
+// 背景
+$bg-page:         create-var('bg-page', $gray-50, false);
+$bg-surface:      create-var('bg-surface', $white, false);
+$bg-secondary:    create-var('bg-secondary', $gray-100, false);
+$bg-tertiary:     create-var('bg-tertiary', $gray-200, false);
+$bg-elevated:     create-var('bg-elevated', $white, false);
+$bg-spotlight:    create-var('bg-spotlight', $gray-900, false);
+
+// 文字
+$text-primary:    create-var('text-primary', $gray-900, false);
+$text-secondary:  create-var('text-secondary', $gray-700, false);
+$text-tertiary:   create-var('text-tertiary', $gray-500, false);
+$text-quaternary: create-var('text-quaternary', $gray-300, false);
+
+// 边框
+$border-primary:    create-var('border-primary', $gray-300, false);
+$border-secondary:  create-var('border-secondary', $gray-200, false);
+$border-tertiary:   create-var('border-tertiary', $gray-100, false);
+$border-quaternary: create-var('border-quaternary', $gray-50, false);
+
+// 填充
+$fill-primary:    create-var('fill-primary', $gray-200, false);
+$fill-secondary:  create-var('fill-secondary', $gray-100, false);
+$fill-tertiary:   create-var('fill-tertiary', $gray-50, false);
+$fill-quaternary: create-var('fill-quaternary', $white, false);
+
+// 阴影
+$shadow-sm:   create-var('shadow-sm', 0 1px 2px 0 rgba(0, 0, 0, 0.05), false);
+$shadow-base: create-var('shadow-base', 0 2px 8px 0 rgba(0, 0, 0, 0.12), false);
+$shadow-md:   create-var('shadow-md', 0 4px 12px 0 rgba(0, 0, 0, 0.16), false);
+$shadow-lg:   create-var('shadow-lg', 0 8px 32px 0 rgba(0, 0, 0, 0.18), false);
+$shadow-xl:   create-var('shadow-xl', 0 16px 48px 0 rgba(0, 0, 0, 0.22), false);
+
+// 透明度
+$opacity-0:   create-var('opacity-0', 0, false);
+$opacity-50:  create-var('opacity-50', 0.05, false);
+$opacity-75:  create-var('opacity-75', 0.075, false);
+$opacity-100: create-var('opacity-100', 0.1, false);
+$opacity-125: create-var('opacity-125', 0.125, false);
+$opacity-150: create-var('opacity-150', 0.15, false);
+$opacity-200: create-var('opacity-200', 0.2, false);
+$opacity-250: create-var('opacity-250', 0.25, false);
+$opacity-300: create-var('opacity-300', 0.3, false);
+$opacity-400: create-var('opacity-400', 0.4, false);
+$opacity-500: create-var('opacity-500', 0.5, false);
+$opacity-600: create-var('opacity-600', 0.6, false);
+$opacity-700: create-var('opacity-700', 0.7, false);
+$opacity-750: create-var('opacity-750', 0.75, false);
+$opacity-800: create-var('opacity-800', 0.8, false);
+$opacity-900: create-var('opacity-900', 0.9, false);
+$opacity-950: create-var('opacity-950', 0.95, false);
+
+// z-index 层级已移至 _z.scss

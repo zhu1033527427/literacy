@@ -1,0 +1,27 @@
+// ==================== 动效配置（Motion Token）====================
+// 时长单元：用于计算 Fast/Mid/Slow 时长
+// 用户可覆盖这两个变量来统一调整动效时长
+$lime-motion-unit:     0.1s !default;    // 动效时长单元（秒）
+$lime-motion-base:      0s !default;     // 动效时长基础值（秒）
+
+// ==================== 时长变量 ====================
+// 基于种子变量自动计算 官方值：0.1s / 0.2s / 0.3s）
+$motion-duration-fast: $lime-motion-unit;              // 快速：0.1s
+$motion-duration-mid:  $lime-motion-unit * 2;          // 中速：0.2s
+$motion-duration-slow: $lime-motion-unit * 3;          // 慢速：0.3s
+
+// ==================== 缓动曲线====================
+$ease-out:               cubic-bezier(0.215, 0.61, 0.355, 1);      // 减速停止，最常用
+$ease-in-out:            cubic-bezier(0.645, 0.045, 0.355, 1);      // 匀加速减速
+$ease-out-circ:          cubic-bezier(0.08, 0.82, 0.17, 1);          // 圆形减速
+$ease-in-out-circ:       cubic-bezier(0.78, 0.14, 0.15, 0.86);      // 圆形匀速
+$ease-out-back:          cubic-bezier(0.12, 0.4, 0.29, 1.46);        // 回弹效果（超出后回弹）
+$ease-in-back:           cubic-bezier(0.71, -0.46, 0.88, 0.6);      // 回弹进入
+$ease-in-quint:          cubic-bezier(0.755, 0.05, 0.855, 0.06);    // 加速进入
+$ease-out-quint:         cubic-bezier(0.23, 1, 0.32, 1);            // 减速停止（更平滑）
+
+// ==================== 常用动效组合 ====================
+$motion-fade:        'opacity ' + $motion-duration-mid + ' ' + $ease-out;
+$motion-slide-up:    'transform ' + $motion-duration-mid + ' ' + $ease-out;
+$motion-slide-down:  'transform ' + $motion-duration-mid + ' ' + $ease-in-out;
+$motion-scale:       'all ' + $motion-duration-mid + ' ' + $ease-out-back;

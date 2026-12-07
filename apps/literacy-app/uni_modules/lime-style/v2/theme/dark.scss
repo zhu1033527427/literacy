@@ -1,0 +1,160 @@
+// ==================== 暗黑模式主题 ====================
+// 包含 SCSS 变量定义，供组件使用
+
+// ==================== 导入色阶和工具函数 ====================
+@use '../color' as *;
+@use '../tokens/_colorGen' as *;
+
+// ==================== SCSS 变量定义（用于组件）====================
+// 注意：这些是 SCSS 变量，不是 CSS 变量
+// CSS 变量由 _common.scss 中的 mixin 生成
+
+// 主色
+$primary-50:   genDarkColor($lime-primary-color, 1, $lime-bg-base-dark);
+$primary-100:  genDarkColor($lime-primary-color, 2, $lime-bg-base-dark);
+$primary-200:  genDarkColor($lime-primary-color, 3, $lime-bg-base-dark);
+$primary-300:  genDarkColor($lime-primary-color, 4, $lime-bg-base-dark);
+$primary-400:  genDarkColor($lime-primary-color, 5, $lime-bg-base-dark);
+$primary-500:  genDarkColor($lime-primary-color, 6, $lime-bg-base-dark);
+$primary-600:  genDarkColor($lime-primary-color, 7, $lime-bg-base-dark);
+$primary-700:  genDarkColor($lime-primary-color, 8, $lime-bg-base-dark);
+$primary-800:  genDarkColor($lime-primary-color, 9, $lime-bg-base-dark);
+$primary-900:  genDarkColor($lime-primary-color, 10, $lime-bg-base-dark);
+
+// 成功色
+$success-50:   genDarkColor($lime-success-color, 1, $lime-bg-base-dark);
+$success-100:  genDarkColor($lime-success-color, 2, $lime-bg-base-dark);
+$success-200:  genDarkColor($lime-success-color, 3, $lime-bg-base-dark);
+$success-300:  genDarkColor($lime-success-color, 4, $lime-bg-base-dark);
+$success-400:  genDarkColor($lime-success-color, 5, $lime-bg-base-dark);
+$success-500:  genDarkColor($lime-success-color, 6, $lime-bg-base-dark);
+$success-600:  genDarkColor($lime-success-color, 7, $lime-bg-base-dark);
+$success-700:  genDarkColor($lime-success-color, 8, $lime-bg-base-dark);
+$success-800:  genDarkColor($lime-success-color, 9, $lime-bg-base-dark);
+$success-900:  genDarkColor($lime-success-color, 10, $lime-bg-base-dark);
+
+// 警告色
+$warning-50:   genDarkColor($lime-warning-color, 1, $lime-bg-base-dark);
+$warning-100:  genDarkColor($lime-warning-color, 2, $lime-bg-base-dark);
+$warning-200:  genDarkColor($lime-warning-color, 3, $lime-bg-base-dark);
+$warning-300:  genDarkColor($lime-warning-color, 4, $lime-bg-base-dark);
+$warning-400:  genDarkColor($lime-warning-color, 5, $lime-bg-base-dark);
+$warning-500:  genDarkColor($lime-warning-color, 6, $lime-bg-base-dark);
+$warning-600:  genDarkColor($lime-warning-color, 7, $lime-bg-base-dark);
+$warning-700:  genDarkColor($lime-warning-color, 8, $lime-bg-base-dark);
+$warning-800:  genDarkColor($lime-warning-color, 9, $lime-bg-base-dark);
+$warning-900:  genDarkColor($lime-warning-color, 10, $lime-bg-base-dark);
+
+// 错误色
+$error-50:   genDarkColor($lime-error-color, 1, $lime-bg-base-dark);
+$error-100:  genDarkColor($lime-error-color, 2, $lime-bg-base-dark);
+$error-200:  genDarkColor($lime-error-color, 3, $lime-bg-base-dark);
+$error-300:  genDarkColor($lime-error-color, 4, $lime-bg-base-dark);
+$error-400:  genDarkColor($lime-error-color, 5, $lime-bg-base-dark);
+$error-500:  genDarkColor($lime-error-color, 6, $lime-bg-base-dark);
+$error-600:  genDarkColor($lime-error-color, 7, $lime-bg-base-dark);
+$error-700:  genDarkColor($lime-error-color, 8, $lime-bg-base-dark);
+$error-800:  genDarkColor($lime-error-color, 9, $lime-bg-base-dark);
+$error-900:  genDarkColor($lime-error-color, 10, $lime-bg-base-dark);
+
+// 信息色
+$info-50:   genDarkColor($lime-info-color, 1, $lime-bg-base-dark);
+$info-100:  genDarkColor($lime-info-color, 2, $lime-bg-base-dark);
+$info-200:  genDarkColor($lime-info-color, 3, $lime-bg-base-dark);
+$info-300:  genDarkColor($lime-info-color, 4, $lime-bg-base-dark);
+$info-400:  genDarkColor($lime-info-color, 5, $lime-bg-base-dark);
+$info-500:  genDarkColor($lime-info-color, 6, $lime-bg-base-dark);
+$info-600:  genDarkColor($lime-info-color, 7, $lime-bg-base-dark);
+$info-700:  genDarkColor($lime-info-color, 8, $lime-bg-base-dark);
+$info-800:  genDarkColor($lime-info-color, 9, $lime-bg-base-dark);
+$info-900:  genDarkColor($lime-info-color, 10, $lime-bg-base-dark);
+
+// 交互状态色
+$primary-hover:   $primary-700;
+$primary-select:  $primary-800;
+$primary-active:  $primary-500;
+$success-hover:   $success-700;
+$success-select:  $success-800;
+$success-active:  $success-500;
+$warning-hover:   $warning-700;
+$warning-select:  $warning-800;
+$warning-active:  $warning-500;
+$error-hover:     $error-700;
+$error-select:    $error-800;
+$error-active:    $error-500;
+$info-hover:      $info-700;
+$info-select:     $info-800;
+$info-active:     $info-500;
+
+// 柔和色
+$primary-soft:       $primary-900;
+$primary-soft-hover: $primary-800;
+$success-soft:       $success-900;
+$success-soft-hover: $success-800;
+$warning-soft:       $warning-900;
+$warning-soft-hover: $warning-800;
+$error-soft:         $error-900;
+$error-soft-hover:   $error-800;
+$info-soft:          $info-900;
+$info-soft-hover:    $info-800;
+
+// 背景
+// page < surface = elevated < secondary < raised < tertiary < spotlight
+// 暗黑模式：
+//   colorBgLayout    = getSolidColor(#000, 0)   → bg-page
+//   colorBgContainer = getSolidColor(#000, 8)   → bg-surface
+//   colorBgElevated  = getSolidColor(#000, 8)   → bg-elevated（弹窗有遮罩，与 surface 同亮度）
+//   colorBgSpotlight = getSolidColor(#000, 26)  → bg-spotlight
+$bg-page:         genSolidColorDark($lime-bg-base-dark, 0);
+$bg-surface:      genSolidColorDark($lime-bg-base-dark, 6);
+$bg-secondary:    genSolidColorDark($lime-bg-base-dark, 10);
+$bg-tertiary:     genSolidColorDark($lime-bg-base-dark, 16);
+$bg-raised:       genSolidColorDark($lime-bg-base-dark, 16);
+$bg-elevated:     genSolidColorDark($lime-bg-base-dark, 6);
+$bg-spotlight:    genSolidColorDark($lime-bg-base-dark, 26);
+
+// 文字
+$text-primary:    genAlphaColor($lime-text-base-dark, 0.85);
+$text-secondary:  genAlphaColor($lime-text-base-dark, 0.65);
+$text-tertiary:   genAlphaColor($lime-text-base-dark, 0.45);
+$text-quaternary: genAlphaColor($lime-text-base-dark, 0.25);
+
+// 边框（alpha 半透明，适合分割线/分隔符）
+$border-primary:    genAlphaColor($lime-text-base-dark, 0.20);
+$border-secondary:  genAlphaColor($lime-text-base-dark, 0.12);
+$border-tertiary:   genAlphaColor($lime-text-base-dark, 0.08);
+$border-quaternary: genAlphaColor($lime-text-base-dark, 0.04);
+
+// 边框（实色，适合组件边框，外观不受背景影响）
+$border-solid-primary:    genSolidColorDark($lime-bg-base-dark, 26);
+$border-solid-secondary:  genSolidColorDark($lime-bg-base-dark, 19);
+$border-solid-tertiary:   genSolidColorDark($lime-bg-base-dark, 12);
+$border-solid-quaternary: genSolidColorDark($lime-bg-base-dark, 6);
+// 填充
+$fill-primary:    genAlphaColor($lime-text-base-dark, 0.18);
+$fill-secondary:  genAlphaColor($lime-text-base-dark, 0.12);
+$fill-tertiary:   genAlphaColor($lime-text-base-dark, 0.08);
+$fill-quaternary: genAlphaColor($lime-text-base-dark, 0.04);
+
+// 遮罩（暗黑模式仍使用黑色半透明）
+$overlay: rgba(0, 0, 0, 0.45);
+
+// 中性灰色阶（暗黑模式反转）
+$gray-50:   genSolidColorDark($lime-bg-base-dark, 26);
+$gray-100:  genSolidColorDark($lime-bg-base-dark, 22);
+$gray-200:  genSolidColorDark($lime-bg-base-dark, 18);
+$gray-300:  genSolidColorDark($lime-bg-base-dark, 14);
+$gray-400:  genSolidColorDark($lime-bg-base-dark, 10);
+$gray-500:  genSolidColorDark($lime-bg-base-dark, 8);
+$gray-600:  genSolidColorDark($lime-bg-base-dark, 6);
+$gray-700:  genSolidColorDark($lime-bg-base-dark, 4);
+$gray-800:  genSolidColorDark($lime-bg-base-dark, 2);
+$gray-900:  genSolidColorDark($lime-bg-base-dark, 1);
+$gray-950:  genSolidColorDark($lime-bg-base-dark, 0);
+
+// 阴影
+$shadow-sm:   0 1px 2px 0 rgba(0, 0, 0, 0.3);
+$shadow-base: 0 2px 8px 0 rgba(0, 0, 0, 0.4);
+$shadow-md:   0 4px 12px 0 rgba(0, 0, 0, 0.5);
+$shadow-lg:   0 8px 32px 0 rgba(0, 0, 0, 0.6);
+$shadow-xl:   0 16px 48px 0 rgba(0, 0, 0, 0.7);

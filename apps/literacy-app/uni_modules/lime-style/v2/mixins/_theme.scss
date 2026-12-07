@@ -1,0 +1,57 @@
+// ==================== 暗黑主题选择器 ====================
+// 负责处理不同平台的选择器
+// $class: 可选的自定义类名，追加到选择器列表中
+
+@mixin theme-dark-selector($class: null) {
+	/* #ifndef WEB */
+	/* #ifndef UNI-APP-X && APP && uniVersion < 5.25 || APP-NVUE */
+	@media (prefers-color-scheme: dark) {
+		page, .l-portal {
+			@content;
+		}
+		@if $class != null {
+			.#{$class} {
+				@content;
+			}
+		}
+	}
+	/* #endif */
+	/* #endif */
+	/* #ifdef UNI-APP-X && APP && uniVersion < 5.25 || APP-NVUE */
+	.dark {
+		@content;
+	}
+	@if $class != null {
+		.#{$class} {
+			@content;
+		}
+	}
+	/* #endif */
+	/* #ifdef WEB */
+	/* #ifdef VUE3 */
+	:global(:root[data-lime-theme='dark']),
+	:global(:root[data-lime-theme='dark'] .l-portal),
+	:global(:root[data-lime-theme='dark'] uni-page-body)
+	{
+		@content;
+	}
+	@if $class != null {
+		:global(:root[data-lime-theme='dark'] .#{$class}) {
+			@content;
+		}
+	}
+	/* #endif */
+	/* #ifndef VUE3 */
+	:root[data-lime-theme='dark'],
+	:root[data-lime-theme='dark'] page,
+	:root[data-lime-theme='dark'] .l-portal {
+		@content;
+	}
+	@if $class != null {
+		:root[data-lime-theme='dark'] .#{$class} {
+			@content;
+		}
+	}
+	/* #endif */
+	/* #endif */
+}

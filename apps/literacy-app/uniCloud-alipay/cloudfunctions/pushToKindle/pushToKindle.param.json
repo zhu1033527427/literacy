@@ -1,0 +1,17 @@
+// 本文件中的json内容将在云函数【运行】时作为参数传给云函数。
+// 配置教程参考：https://uniapp.dcloud.net.cn/uniCloud/rundebug.html#runparam
+{
+  "to": "zhu1033527427@kindle.com",
+  "title": "本地端到端测试",
+  "author": "yona",
+  "chapters": [
+    {
+      "title": "第一页",
+      "html": "<div>…田字格HTML…</div>"
+    },
+    {
+      "title": "第二页",
+      "html": "<div>…</div>"
+    }
+  ]
+}
