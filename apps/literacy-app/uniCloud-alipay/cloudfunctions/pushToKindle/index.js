@@ -1,7 +1,9 @@
 'use strict';
 
 const nodemailer = require('nodemailer');
-const sharp = require('sharp');
+const {
+	Jimp
+} = require('jimp');
 
 // 转译后的 quarto（esbuild --bundle --platform=node --format=cjs 产物）
 const {
@@ -50,48 +52,32 @@ function base64ToBuffer(cover) {
 }
 
 /**
- * 用 sharp 将封面统一转成 JPEG，保证最短边 >= 500px（Kindle 要求）
+ * 将封面统一转成 JPEG，保证最短边 >= 500px（Kindle 要求）
  */
 async function normalizeCover(inputBuffer) {
-	const image = sharp(inputBuffer, {
-		failOn: 'none'
-	});
-	const meta = await image.metadata();
-
-	const width = meta.width || 0;
-	const height = meta.height || 0;
-	if (!width || !height) {
+	let img;
+	try {
+		img = await Jimp.read(inputBuffer);
+	} catch {
 		throw new Error('无法读取封面图片尺寸，可能是无效图片');
 	}
 
-	const minSide = Math.min(width, height);
-	const maxSide = Math.max(width, height);
-	let pipeline = image.rotate();
+	const w = img.bitmap.width,
+		h = img.bitmap.height;
+	if (!w || !h) throw new Error('无法读取封面图片尺寸，可能是无效图片');
 
-	if (minSide < 500) {
-		const scale = 500 / minSide;
-		pipeline = pipeline.resize({
-			width: Math.round(width * scale),
-			height: Math.round(height * scale),
-			fit: 'fill',
-		});
+	let min = Math.min(w, h),
+		max = Math.max(w, h);
+	if (min < 500) {
+		const k = 500 / min;
+		img.resize(Math.round(w * k), Math.round(h * k));
+	}
+	if (max > 2000) {
+		const k = 2000 / max;
+		img.resize(Math.round(w * k), Math.round(h * k));
 	}
 
-	if (maxSide > 2000) {
-		const scale = 2000 / maxSide;
-		pipeline = pipeline.resize({
-			width: Math.round(width * scale),
-			height: Math.round(height * scale),
-			fit: 'fill',
-		});
-	}
-
-	return pipeline
-		.jpeg({
-			quality: 85,
-			progressive: true
-		})
-		.toBuffer();
+	return img.quality(85).getBufferAsync(Jimp.MIME_JPEG);
 }
 
 // ==================== EPUB 生成（转译后的 quarto） ====================
@@ -145,7 +131,7 @@ exports.main = async (event, context) => {
 	}
 
 	try {
-		// 1. 封面：Base64 -> Buffer -> sharp 规范化
+		// 1. 封面：Base64 -> Buffer -> 规范化
 		let coverBuffer = null;
 		if (cover) {
 			const raw = base64ToBuffer(cover);
