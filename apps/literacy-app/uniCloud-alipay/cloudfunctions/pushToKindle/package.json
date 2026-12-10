@@ -1,10 +1,7 @@
 {
 	"name": "pushToKindle",
 	"dependencies": {
-		"@voidberg/quarto": "^0.4.0",
-		"@web-std/file": "^3.0.3",
-		"epub-gen-memory": "^1.1.2",
-		"jimp": "^0.22.12",
+		"jimp": "^0.16.13",
 		"nodemailer": "^10.6.0"
 	},
 	"cloudFunction-config": {

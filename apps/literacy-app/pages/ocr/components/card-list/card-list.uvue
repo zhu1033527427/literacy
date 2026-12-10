@@ -1,102 +1,82 @@
 <!-- card-list.uvue -->
 <template>
-  <l-swipe-cell
-    v-for="(item, i) in props.list"
-    :key="item.id"
-    :disabled="isSelecting"
-  >
-    <view class="card">
-      <image
-        :src="item.image"
-        mode="aspectFill"
-        class="thumb"
-        @tap="previewImg(item.image)"
-      />
-      <char-list
-        v-model:segments="item.segments"
-        @selecting-change="handleSelectingChange"
-      />
-    </view>
-    <template #right>
-      <view
-        class="action action-delete"
-        @click="handleDelete(item.id)"
-      >删除</view>
-      <view
-        class="action action-top"
-        @click="toTop(item.id)"
-      >置顶</view>
-    </template>
-  </l-swipe-cell>
+	<l-swipe-cell v-for="(item, i) in props.list" :key="item.id" :disabled="isSelecting">
+		<view class="card">
+			<image :src="item.image" mode="aspectFill" class="thumb" @tap="previewImg(item.image)" />
+			<char-list v-model:segments="item.segments" @selecting-change="handleSelectingChange" />
+		</view>
+		<template #right>
+			<view class="action action-delete" @click="handleDelete(item.id)">删除</view>
+			<view class="action action-top" @click="toTop(item.id)">置顶</view>
+		</template>
+	</l-swipe-cell>
 </template>
 
-<script
-  setup
-  lang="uts"
->
-  import CharList from "../char-list/char-list.uvue";
+<script setup lang="uts">
+	import CharList from "../char-list/char-list.uvue";
 
-  const props = defineProps(["list"]);
-  const emit = defineEmits(["update:list"]);
+	const props = defineProps(["list"]);
+	const emit = defineEmits(["update:list"]);
 
-  const isSelecting = ref(false);
-  const handleSelectingChange = (val : boolean) => {
-    isSelecting.value = val;
-  };
+	const isSelecting = ref(false);
+	const handleSelectingChange = (val : boolean) => {
+		isSelecting.value = val;
+	};
 
-  const handleDelete = (id) => {
-    emit(
-      "update:list",
-      props.list.filter((item) => item.id !== id)
-    );
-  };
-  const toTop = (id) => {
-    emit(
-      "update:list",
-      props.list.reduce((prev, item) => {
-        if (item.id === id) {
-          return [item, ...prev];
-        }
-        return [...prev, item];
-      }, [])
-    );
-  };
-  function previewImg(url : string) {
-    uni.previewImage({ urls: [url] });
-  }
+	const handleDelete = (id) => {
+		emit(
+			"update:list",
+			props.list.filter((item) => item.id !== id)
+		);
+	};
+	const toTop = (id) => {
+		emit(
+			"update:list",
+			props.list.reduce((prev, item) => {
+				if (item.id === id) {
+					return [item, ...prev];
+				}
+				return [...prev, item];
+			}, [])
+		);
+	};
+	function previewImg(url : string) {
+		uni.previewImage({ urls: [url] });
+	}
 </script>
 <style scoped>
-  .card {
-    display: flex;
-    flex-direction: row;
-    gap: 20rpx;
-    box-sizing: border-box;
-    border-radius: 16rpx;
-    background: rgb(254, 248, 237);
-    padding: 20rpx;
-    overflow: hidden;
-    /* 新增：防止极端情况撑破卡片背景 */
-  }
+	.card {
+		display: flex;
+		flex-direction: row;
+		gap: 20rpx;
+		box-sizing: border-box;
+		border-radius: 16rpx;
+		background: rgb(254, 248, 237);
+		padding: 20rpx;
+		overflow: hidden;
+		margin-bottom: 20rpx;
+		/* 新增：防止极端情况撑破卡片背景 */
+	}
 
-  .thumb {
-    width: 142rpx;
-    height: 106rpx;
-    border-radius: 8rpx;
-  }
+	.thumb {
+		width: 142rpx;
+		height: 106rpx;
+		border-radius: 8rpx;
+	}
 
-  .action {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 160rpx;
-    color: #fff;
-  }
+	.action {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 160rpx;
+		color: #fff;
+	}
 
-  .action-delete {
-    background: #670000c4;
-  }
+	.action-delete {
+		background: #670000c4;
+	}
 
-  .action-top {
-    background: #906d44;
-  }
+	.action-top {
+		background: #906d44;
+	}
 </style>
